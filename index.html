@@ -1374,6 +1374,12 @@
             reader.onload = () => {
                 try {
                     const data = JSON.parse(reader.result);
+                    if (data && Array.isArray(data.transactions)) {
+                        msg.style.color = 'orange';
+                        msg.textContent = 'זה קובץ תנועות, לא גיבוי מלא. הירשם או התחבר קודם, ואז לחץ ״הוספת תנועות״ בתוך האפליקציה.';
+                        event.target.value = '';
+                        return;
+                    }
                     const imported = data && data.users ? data.users : data;
                     if (!imported || typeof imported !== 'object') throw new Error('bad format');
                     const emails = Object.keys(imported).filter(e => imported[e] && imported[e].password);
