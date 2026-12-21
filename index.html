@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>מנהל תקציב ויעדים חכם</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2bc48a">
@@ -19,6 +19,10 @@
     </script>
     <!-- טעינת ספריית Chart.js ליצירת דיאגרמת הפאי -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      // מניעת הבהוב: החלת ערכת הנושא השמורה לפני ציור הדף
+      try { if (localStorage.getItem('app_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    </script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -466,6 +470,11 @@
             text-align: center;
             font-size: 0.88rem;
             margin-top: 10px;
+            background: none;
+            border: none;
+            width: auto;
+            padding: 4px;
+            font-family: inherit;
         }
 
         .error-message {
@@ -531,12 +540,12 @@
                 ℹ️ גלישה בסתר פעילה: הנתונים יישמרו רק לסשן הנוכחי.
             </div>
             <form id="authForm" class="form-group">
-                <input type="text" id="authFullName" placeholder="שם מלא (בעברית או אנגלית)" style="display: none;">
-                <input type="email" id="authEmail" placeholder="כתובת אימייל" autocomplete="email" required>
+                <input type="text" id="authFullName" placeholder="שם מלא (בעברית או אנגלית)" aria-label="שם מלא" style="display: none;">
+                <input type="email" id="authEmail" placeholder="כתובת אימייל" aria-label="כתובת אימייל" autocomplete="email" required>
                 
                 <div class="password-wrapper">
-                    <input type="password" id="authPassword" placeholder="סיסמה (לפחות 6 תווים)" minlength="6" autocomplete="current-password" required>
-                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()" title="הצג/הסתר סיסמה">👁️</button>
+                    <input type="password" id="authPassword" placeholder="סיסמה (לפחות 6 תווים)" aria-label="סיסמה" minlength="6" autocomplete="current-password" required>
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()" title="הצג/הסתר סיסמה" aria-label="הצג או הסתר סיסמה">👁️</button>
                 </div>
 
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
@@ -547,12 +556,8 @@
                 <button type="submit" id="authSubmitBtn" class="btn-primary">התחבר</button>
             </form>
             <div style="display: flex; justify-content: space-between; margin-top: 10px;">
-                <div id="authToggleLink" class="auth-toggle-link" onclick="toggleAuthMode()">
-                    אין לך חשבון? הרשמה
-                </div>
-                <div class="auth-toggle-link" onclick="showForgotSection()" style="color: var(--subtext-color);">
-                    שכחת סיסמה?
-                </div>
+                <button type="button" id="authToggleLink" class="auth-toggle-link" onclick="toggleAuthMode()">אין לך חשבון? הרשמה</button>
+                <button type="button" class="auth-toggle-link" onclick="showForgotSection()" style="color: var(--subtext-color);">שכחת סיסמה?</button>
             </div>
             <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #ddd; text-align: center;">
                 <p style="font-size: 0.85rem; color: var(--subtext-color); margin-bottom: 8px;">עובר ממכשיר אחר? ייבא את הנתונים שייצאת ממנו:</p>
@@ -565,14 +570,14 @@
             <h2>🔄 שחזור ואיפוס סיסמה</h2>
             <p style="font-size: 0.85rem; color: var(--subtext-color);">הזן את האימייל של החשבון שלך כדי לאפס את הסיסמה מיד.</p>
             <form id="forgotForm" class="form-group">
-                <input type="email" id="forgotEmail" placeholder="כתובת אימייל" required>
-                <input type="password" id="newResetPassword" placeholder="סיסמה חדשה (לפחות 6 תווים)" minlength="6" required>
+                <input type="email" id="forgotEmail" placeholder="כתובת אימייל" aria-label="כתובת אימייל" required>
+                <input type="password" id="newResetPassword" placeholder="סיסמה חדשה (לפחות 6 תווים)" aria-label="סיסמה חדשה" minlength="6" required>
                 <div id="forgotError" class="error-message"></div>
                 <div id="forgotSuccess" class="success-message"></div>
                 <button type="submit" class="btn-primary">עדכן סיסמה חדשה</button>
             </form>
-            <div class="auth-toggle-link" onclick="showLoginSection()" style="margin-top: 15px;">
-                ⬅️ חזרה למסך התחברות
+            <div style="text-align: center; margin-top: 15px;">
+                <button type="button" class="auth-toggle-link" onclick="showLoginSection()">⬅️ חזרה למסך התחברות</button>
             </div>
         </div>
     </div>
@@ -593,12 +598,20 @@
             </div>
         </div>
 
+        <div id="backupBanner" class="card" style="display: none; border: 1px solid var(--accent);">
+            <p style="margin: 0 0 10px; font-size: 0.9rem;">💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.</p>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-primary" onclick="exportData()" style="flex: 1;">📤 ייצוא גיבוי עכשיו</button>
+                <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי" style="flex: 0 0 auto;">✕</button>
+            </div>
+        </div>
+
         <!-- בחירת חודש/שנה -->
         <div class="card">
             <h2>📅 בחירת תקופה לתצוגה</h2>
             <div class="form-row" style="margin-top: 10px;">
-                <select id="selectedMonth" onchange="updateUI()"></select>
-                <select id="selectedYear" onchange="updateUI()"></select>
+                <select id="selectedMonth" aria-label="חודש לתצוגה" onchange="updateUI()"></select>
+                <select id="selectedYear" aria-label="שנה לתצוגה" onchange="updateUI()"></select>
             </div>
         </div>
 
@@ -607,7 +620,7 @@
             <h2>🎯 יעד הוצאות חודשי כולל</h2>
             <div class="form-group">
                 <label style="font-size: 0.9rem;">אחוז הוצאות מקסימלי מתוך ההכנסות (%):</label>
-                <input type="number" id="targetPercent" value="80" min="1" max="100" onchange="saveCurrentUserData(); updateUI();">
+                <input type="number" id="targetPercent" value="80" min="1" max="100" aria-label="אחוז הוצאות מקסימלי" onchange="saveCurrentUserData(); updateUI();">
             </div>
             <div class="progress-container">
                 <div id="progressBar" class="progress-bar"></div>
@@ -619,19 +632,19 @@
         <div class="card">
             <h2>➕ הוספת תנועה חדשה</h2>
             <form id="financeForm" class="form-group">
-                <input type="text" id="desc" placeholder="תיאור (לדוגמה: משכורת, דלק, רמי לוי)" required>
+                <input type="text" id="desc" placeholder="תיאור (לדוגמה: משכורת, דלק, רמי לוי)" aria-label="תיאור התנועה" required>
 
                 <div class="form-row">
-                    <input type="number" id="amount" step="0.01" placeholder="סכום (בש״ח)" required>
-                    <select id="type">
+                    <input type="number" id="amount" step="0.01" min="0.01" placeholder="סכום (בש״ח)" aria-label="סכום בשקלים" required>
+                    <select id="type" aria-label="סוג התנועה">
                         <option value="expense">הוצאה 📉</option>
                         <option value="income">הכנסה 📈</option>
                     </select>
                 </div>
 
                 <div class="form-row">
-                    <select id="category"></select>
-                    <select id="paymentMethod">
+                    <select id="category" aria-label="קטגוריה"></select>
+                    <select id="paymentMethod" aria-label="אמצעי תשלום">
                         <option value="כרטיס אשראי">💳 כרטיס אשראי</option>
                         <option value="מזומן">💵 מזומן</option>
                         <option value="העברה בנקאית">🏦 העברה בנקאית</option>
@@ -641,10 +654,16 @@
                 </div>
 
                 <label class="checkbox-label">
-                    <input type="checkbox" id="isFixed"> 📌 לסמן כהוצאה/הכנסה קבועה חודשית
+                    <input type="checkbox" id="isFixed" onchange="toggleFixedEndRow()"> 📌 לסמן כהוצאה/הכנסה קבועה חודשית
                 </label>
 
-                <button type="submit" class="btn-primary">הוסף תנועה</button>
+                <div id="fixedEndRow" style="display: none;">
+                    <label for="fixedEnd" style="font-size: 0.85rem; color: var(--subtext-color);">עד חודש (אופציונלי, ריק = ללא סיום):</label>
+                    <input type="month" id="fixedEnd" aria-label="חודש סיום לתנועה קבועה">
+                </div>
+
+                <button type="submit" id="financeSubmitBtn" class="btn-primary">הוסף תנועה</button>
+                <button type="button" id="cancelEditBtn" class="btn-small" onclick="cancelEdit()" style="display: none;">בטל עריכה</button>
             </form>
         </div>
 
@@ -675,7 +694,7 @@
         <div class="card">
             <h2>🥧 פילוח קטגוריות (דיאגרמת עוגה)</h2>
             <div style="display: flex; justify-content: center; margin-bottom: 12px;">
-                <select id="chartTypeFilter" onchange="updateUI()" style="max-width: 220px;">
+                <select id="chartTypeFilter" aria-label="סוג גרף" onchange="updateUI()" style="max-width: 220px;">
                     <option value="expense">הוצאות לפי קטגוריה</option>
                     <option value="income">הכנסות לפי קטגוריה</option>
                 </select>
@@ -690,8 +709,8 @@
         <div class="card">
             <h2>🔍 חיפוש וסינון תנועות</h2>
             <div class="form-row" style="margin-top: 10px;">
-                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." oninput="updateUI()">
-                <select id="filterPaymentMethod" onchange="updateUI()">
+                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." aria-label="חיפוש תנועות" oninput="updateUI()">
+                <select id="filterPaymentMethod" aria-label="סינון לפי אמצעי תשלום" onchange="updateUI()">
                     <option value="ALL">כל אמצעי התשלום</option>
                     <option value="כרטיס אשראי">💳 כרטיס אשראי</option>
                     <option value="מזומן">💵 מזומן</option>
@@ -717,7 +736,7 @@
             <div>
                 <label style="font-size: 0.85rem; font-weight: bold;">הוסף נושא חדש:</label>
                 <div style="display: flex; gap: 8px; margin-top: 6px;">
-                    <input type="text" id="newCatName" placeholder="שם הנושא" style="flex: 1;">
+                    <input type="text" id="newCatName" placeholder="שם הנושא" aria-label="שם נושא חדש" style="flex: 1;">
                     <button type="button" class="btn-primary" onclick="saveNewCategory()" style="width: auto; padding: 0 16px;">הוסף</button>
                 </div>
             </div>
@@ -753,18 +772,32 @@
                 isLocalStorageSupported = false;
             }
 
+            let storageWarned = false;
             return {
                 getItem: function(key) {
+                    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) return memoryStore[key];
                     if (isLocalStorageSupported) {
                         try { return window.localStorage.getItem(key); }
-                        catch (e) { return memoryStore[key] || null; }
-                    } else { return memoryStore[key] || null; }
+                        catch (e) { return null; }
+                    }
+                    return null;
                 },
                 setItem: function(key, value) {
                     if (isLocalStorageSupported) {
-                        try { window.localStorage.setItem(key, value); }
-                        catch (e) { memoryStore[key] = String(value); }
-                    } else { memoryStore[key] = String(value); }
+                        try {
+                            window.localStorage.setItem(key, value);
+                            delete memoryStore[key];
+                            return;
+                        } catch (e) {
+                            memoryStore[key] = String(value);
+                            if (!storageWarned) {
+                                storageWarned = true;
+                                alert('⚠️ שמירת הנתונים במכשיר נכשלה (ייתכן שהאחסון מלא). הנתונים יישמרו רק עד סגירת האפליקציה — מומלץ לייצא גיבוי עכשיו.');
+                            }
+                            return;
+                        }
+                    }
+                    memoryStore[key] = String(value);
                 },
                 isPrivate: !isLocalStorageSupported
             };
@@ -847,6 +880,56 @@
         const filterPaymentMethod = document.getElementById('filterPaymentMethod');
         const chartTypeFilter = document.getElementById('chartTypeFilter');
 
+        // --- עזרים ---
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        // ארגומנט בטוח להטמעה בתוך onclick="fn('...')"
+        function jsArg(value) {
+            return encodeURIComponent(String(value == null ? '' : value)).replace(/'/g, '%27');
+        }
+        function formatMoney(n) {
+            return (Number(n) || 0).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function clampTargetPercent(v) {
+            const n = parseFloat(v);
+            if (!isFinite(n)) return 80;
+            return Math.min(100, Math.max(1, n));
+        }
+        function isInPeriod(t, selMonth, selYear) {
+            if (t.month === selMonth && t.year === selYear) return true;
+            if (!t.isFixed) return false;
+            const start = t.year * 12 + t.month;
+            const period = selYear * 12 + selMonth;
+            if (period < start) return false;
+            if (Number.isInteger(t.endMonth) && Number.isInteger(t.endYear)) {
+                return period <= t.endYear * 12 + t.endMonth;
+            }
+            return true;
+        }
+        function formatTxDate(t) {
+            if (!t.date) return '';
+            const d = new Date(t.date);
+            if (isNaN(d)) return '';
+            return d.toLocaleDateString('he-IL');
+        }
+        async function hashPassword(email, password) {
+            const text = email.trim().toLowerCase() + ':' + password;
+            if (window.crypto && crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                return 'sha256$' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            // גיבוי להקשר לא מאובטח בלבד — עדיין לא טקסט גלוי
+            let h1 = 0x811c9dc5, h2 = 0x01000193;
+            for (let i = 0; i < text.length; i++) {
+                h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+                h2 = Math.imul(h2 + text.charCodeAt(i), 0x85ebca6b) >>> 0;
+            }
+            return 'fallback$' + h1.toString(16) + h2.toString(16);
+        }
+
         function togglePasswordVisibility() {
             const btn = document.querySelector('.toggle-password-btn');
             if (authPassword.type === 'password') {
@@ -890,12 +973,31 @@
             authError.textContent = '';
         }
 
+        let corruptWarned = false;
         function getUsersDB() {
-            try { return JSON.parse(safeStorage.getItem('app_users_db')) || {}; }
-            catch (e) { return {}; }
+            const raw = safeStorage.getItem('app_users_db');
+            if (!raw) return {};
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad db');
+                return parsed;
+            } catch (e) {
+                // לא דורסים נתונים פגומים בשקט: שומרים עותק ומזהירים פעם אחת
+                try {
+                    const backupKey = 'app_users_db_corrupt_backup';
+                    if (safeStorage.getItem(backupKey) !== raw) {
+                        safeStorage.setItem(backupKey, raw);
+                    }
+                } catch (ignored) {}
+                if (!corruptWarned) {
+                    corruptWarned = true;
+                    alert('⚠️ הנתונים השמורים במכשיר פגומים ולא ניתן לקרוא אותם. נשמר עותק גיבוי של הנתונים הפגומים, והאפליקציה תתחיל ממצב ריק. אם יש לך קובץ גיבוי מיוצא — ייבא אותו ממסך ההתחברות.');
+                }
+                return {};
+            }
         }
 
-        forgotForm.addEventListener('submit', (e) => {
+        forgotForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             forgotError.textContent = '';
             forgotSuccess.textContent = '';
@@ -913,13 +1015,14 @@
                 return;
             }
 
-            usersDB[email].password = newPass;
+            usersDB[email].passwordHash = await hashPassword(email, newPass);
+            delete usersDB[email].password;
             safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
             forgotSuccess.textContent = 'הסיסמה עודכנה בהצלחה! מעביר אותך להתחברות...';
             setTimeout(() => { showLoginSection(); authEmail.value = email; }, 2000);
         });
 
-        authForm.addEventListener('submit', (e) => {
+        authForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             authError.textContent = '';
             const email = authEmail.value.trim().toLowerCase();
@@ -937,7 +1040,7 @@
                 if (usersDB[email]) { authError.textContent = 'משתמש עם אימייל זה כבר קיים במערכת!'; return; }
 
                 usersDB[email] = {
-                    email, password, fullName,
+                    email, passwordHash: await hashPassword(email, password), fullName,
                     categories: defaultCategoriesList,
                     categoryColors: {},
                     categoryBudgets: {},
@@ -947,11 +1050,31 @@
                 safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
                 loginUser(usersDB[email]);
             } else {
-                if (!usersDB[email] || usersDB[email].password !== password) {
+                const user = usersDB[email];
+                if (!user) {
                     authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
                     return;
                 }
-                loginUser(usersDB[email]);
+                if (!user.passwordHash && !user.password) {
+                    authError.textContent = 'לחשבון זה עדיין לא נקבעה סיסמה במכשיר הזה. לחץ "שכחת סיסמה?" כדי לקבוע סיסמה.';
+                    return;
+                }
+                if (user.passwordHash) {
+                    if (user.passwordHash !== await hashPassword(email, password)) {
+                        authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
+                        return;
+                    }
+                } else {
+                    // סיסמה ישנה בטקסט גלוי: משווים פעם אחת וממירים לגיבוב
+                    if (user.password !== password) {
+                        authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
+                        return;
+                    }
+                    user.passwordHash = await hashPassword(email, password);
+                    delete user.password;
+                    safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
+                }
+                loginUser(user);
             }
         });
 
@@ -970,14 +1093,32 @@
             initDateSelectors();
             renderCategoriesSelect();
             updateUI();
+            checkBackupReminder();
+        }
+
+        let backupBannerDismissed = false;
+        function dismissBackupBanner() {
+            backupBannerDismissed = true;
+            document.getElementById('backupBanner').style.display = 'none';
+        }
+        function checkBackupReminder() {
+            const banner = document.getElementById('backupBanner');
+            if (!banner || backupBannerDismissed || !transactions.length) { if (banner) banner.style.display = 'none'; return; }
+            const last = parseInt(safeStorage.getItem('app_last_export_at') || '0', 10);
+            const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+            banner.style.display = (!last || Date.now() - last > thirtyDays) ? 'block' : 'none';
         }
 
         function logout() {
             currentUser = null;
             safeStorage.setItem('app_remembered_user', '');
+            cancelEdit();
             authSection.style.display = 'block';
             appSection.style.display = 'none';
+            showLoginSection();
+            if (isSignUpMode) toggleAuthMode();
             authForm.reset();
+            authPassword.value = '';
             authPassword.type = 'password';
             const btn = document.querySelector('.toggle-password-btn');
             if (btn) btn.textContent = '👁️';
@@ -1003,13 +1144,24 @@
             currentUser.categories = categories;
             currentUser.categoryColors = categoryColors;
             currentUser.categoryBudgets = categoryBudgets;
-            currentUser.targetPercent = parseFloat(targetPercentInput.value) || 80;
+            currentUser.targetPercent = clampTargetPercent(targetPercentInput.value);
+            targetPercentInput.value = currentUser.targetPercent;
             currentUser.transactions = transactions;
             usersDB[currentUser.email] = currentUser;
             safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
         }
 
+        let manualCategoryChoice = false;
+        let editingId = null;
+        categoryInput.addEventListener('change', () => { manualCategoryChoice = true; });
+        typeInput.addEventListener('change', () => { manualCategoryChoice = true; });
+
+        function toggleFixedEndRow() {
+            document.getElementById('fixedEndRow').style.display = isFixedInput.checked ? 'block' : 'none';
+        }
+
         descInput.addEventListener('input', () => {
+            if (manualCategoryChoice) return;
             const val = descInput.value.trim().toLowerCase();
             if (!val) return;
             for (const [catName, keywords] of Object.entries(autoKeywordsMap)) {
@@ -1029,6 +1181,10 @@
             e.preventDefault();
             const desc = descInput.value.trim();
             const amount = parseFloat(amountInput.value);
+            if (!desc || !(amount > 0)) {
+                alert('נא להזין תיאור וסכום גדול מאפס.');
+                return;
+            }
             const type = typeInput.value;
             const category = categoryInput.value;
             const paymentMethod = paymentMethodInput.value;
@@ -1036,21 +1192,92 @@
             const selectedMonth = parseInt(selectedMonthEl.value);
             const selectedYear = parseInt(selectedYearEl.value);
 
-            const newTransaction = {
-                id: Date.now().toString(),
-                desc, amount, type, category, paymentMethod, isFixed,
-                month: selectedMonth, year: selectedYear,
-                date: new Date().toISOString()
-            };
+            let endMonth = null, endYear = null;
+            if (isFixed) {
+                const endVal = document.getElementById('fixedEnd').value; // YYYY-MM או ריק
+                if (endVal) {
+                    const parts = endVal.split('-');
+                    endYear = parseInt(parts[0], 10);
+                    endMonth = parseInt(parts[1], 10) - 1;
+                    if (!(endMonth >= 0 && endMonth <= 11) || !(endYear >= 2000 && endYear <= 2100)) {
+                        alert('חודש הסיום אינו תקין.');
+                        return;
+                    }
+                    if (endYear * 12 + endMonth < selectedYear * 12 + selectedMonth) {
+                        alert('חודש הסיום חייב להיות בחודש ההתחלה או אחריו.');
+                        return;
+                    }
+                }
+            }
 
-            transactions.push(newTransaction);
+            const now = new Date();
+            const isCurrentPeriod = selectedMonth === now.getMonth() && selectedYear === now.getFullYear();
+            const txDate = isCurrentPeriod ? now.toISOString() : new Date(Date.UTC(selectedYear, selectedMonth, 1)).toISOString();
+
+            if (editingId) {
+                const tx = transactions.find(t => t.id === editingId);
+                if (tx) {
+                    Object.assign(tx, { desc, amount, type, category, paymentMethod, isFixed, month: selectedMonth, year: selectedYear, endMonth, endYear });
+                }
+                cancelEdit();
+            } else {
+                transactions.push({
+                    id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+                    desc, amount, type, category, paymentMethod, isFixed,
+                    month: selectedMonth, year: selectedYear, endMonth, endYear,
+                    date: txDate
+                });
+            }
             saveCurrentUserData();
             updateUI();
+            checkBackupReminder();
 
             descInput.value = '';
             amountInput.value = '';
             isFixedInput.checked = false;
+            document.getElementById('fixedEnd').value = '';
+            toggleFixedEndRow();
+            manualCategoryChoice = false;
         });
+
+        function startEdit(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (!tx) return;
+            editingId = id;
+            manualCategoryChoice = true;
+            descInput.value = tx.desc;
+            amountInput.value = tx.amount;
+            typeInput.value = tx.type;
+            if (categories.includes(tx.category)) categoryInput.value = tx.category;
+            paymentMethodInput.value = tx.paymentMethod;
+            isFixedInput.checked = !!tx.isFixed;
+            toggleFixedEndRow();
+            document.getElementById('fixedEnd').value =
+                (Number.isInteger(tx.endMonth) && Number.isInteger(tx.endYear))
+                    ? tx.endYear + '-' + String(tx.endMonth + 1).padStart(2, '0') : '';
+            // שמירת חודש/שנה מקוריים של התנועה אלא אם המשתמש ישנה את הבורר
+            if ([...selectedMonthEl.options].some(o => parseInt(o.value) === tx.month)) selectedMonthEl.value = tx.month;
+            if ([...selectedYearEl.options].some(o => parseInt(o.value) === tx.year)) selectedYearEl.value = tx.year;
+            document.getElementById('financeSubmitBtn').textContent = 'שמור שינויים';
+            document.getElementById('cancelEditBtn').style.display = 'block';
+            financeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            descInput.focus();
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            manualCategoryChoice = false;
+            const btn = document.getElementById('financeSubmitBtn');
+            if (btn) btn.textContent = 'הוסף תנועה';
+            const cancelBtn = document.getElementById('cancelEditBtn');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (descInput) descInput.value = '';
+            if (amountInput) amountInput.value = '';
+            if (isFixedInput) isFixedInput.checked = false;
+            const endInput = document.getElementById('fixedEnd');
+            if (endInput) endInput.value = '';
+            toggleFixedEndRow();
+        }
 
         function initDateSelectors() {
             const now = new Date();
@@ -1094,29 +1321,28 @@
             const searchTerm = searchInput.value.trim().toLowerCase();
             const selPayment = filterPaymentMethod.value;
 
-            const filtered = transactions.filter(t => {
-                const isCorrectPeriod = (t.month === selMonth && t.year === selYear) || 
-                                        (t.isFixed && (t.year < selYear || (t.year === selYear && t.month <= selMonth)));
-                const matchesSearch = t.desc.toLowerCase().includes(searchTerm);
+            const periodTransactions = transactions.filter(t => isInPeriod(t, selMonth, selYear));
+            const filtered = periodTransactions.filter(t => {
+                const matchesSearch = String(t.desc || '').toLowerCase().includes(searchTerm);
                 const matchesPayment = (selPayment === 'ALL' || t.paymentMethod === selPayment);
-                return isCorrectPeriod && matchesSearch && matchesPayment;
+                return matchesSearch && matchesPayment;
             });
 
             let totalIncome = 0;
             let totalExpense = 0;
 
-            filtered.forEach(t => {
+            periodTransactions.forEach(t => {
                 if (t.type === 'income') totalIncome += t.amount;
                 else totalExpense += t.amount;
             });
 
             const netBalance = totalIncome - totalExpense;
-            const targetPercent = parseFloat(targetPercentInput.value) || 80;
+            const targetPercent = clampTargetPercent(targetPercentInput.value);
             const usedPercent = totalIncome > 0 ? (totalExpense / totalIncome) * 100 : 0;
 
-            totalIncomeEl.textContent = `${totalIncome.toLocaleString()} ₪`;
-            totalExpenseEl.textContent = `${totalExpense.toLocaleString()} ₪`;
-            netBalanceEl.textContent = `${netBalance.toLocaleString()} ₪`;
+            totalIncomeEl.textContent = `${formatMoney(totalIncome)} ₪`;
+            totalExpenseEl.textContent = `${formatMoney(totalExpense)} ₪`;
+            netBalanceEl.textContent = `${formatMoney(netBalance)} ₪`;
             usedPercentEl.textContent = `${usedPercent.toFixed(1)}%`;
 
             netBalanceBox.className = `summary-item ${netBalance < 0 ? 'alert-danger' : ''}`;
@@ -1131,10 +1357,10 @@
                 targetStatus.style.color = 'var(--subtext-color)';
             }
 
-            updatePieChart(filtered);
+            updatePieChart(periodTransactions);
 
             groupedList.innerHTML = '';
-            categories.forEach(cat => {
+            categories.forEach((cat, catIndex) => {
                 const catItems = filtered.filter(t => t.category === cat);
                 if (catItems.length === 0) return;
 
@@ -1151,39 +1377,42 @@
                 if (catBudget > 0) {
                     const isOver = catExpense > catBudget;
                     budgetInfoHtml = `<div class="category-budget-info" style="${isOver ? 'color: var(--danger); font-weight: bold;' : ''}">
-                        תקציב יעד: ${catBudget.toLocaleString()} ₪ | ניצול: ${catExpense.toLocaleString()} ₪ (${((catExpense / catBudget) * 100).toFixed(0)}%)
+                        תקציב יעד: ${formatMoney(catBudget)} ₪ | ניצול: ${formatMoney(catExpense)} ₪ (${((catExpense / catBudget) * 100).toFixed(0)}%)
                     </div>`;
                 }
 
                 let itemsHtml = '<ul class="item-list">';
                 catItems.forEach(item => {
                     const isIncome = item.type === 'income';
+                    const dateStr = formatTxDate(item);
                     itemsHtml += `
                         <li>
                             <div class="item-details">
                                 <div>
                                     ${item.isFixed ? '<span class="fixed-badge">קבוע</span>' : ''}
-                                    <strong>${item.desc}</strong>
+                                    <strong>${escapeHtml(item.desc)}</strong>
                                 </div>
-                                <span class="item-subtext">${item.paymentMethod}</span>
+                                <span class="item-subtext">${escapeHtml(item.paymentMethod)}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
-                                    ${isIncome ? '+' : '-'}${item.amount.toLocaleString()} ₪
+                                    ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
-                                <button class="delete-btn" onclick="deleteTransaction('${item.id}')">🗑️</button>
+                                <button class="delete-btn" aria-label="ערוך תנועה" onclick="startEdit(decodeURIComponent('${jsArg(item.id)}'))">✏️</button>
+                                <button class="delete-btn" aria-label="מחק תנועה" onclick="deleteTransaction(decodeURIComponent('${jsArg(item.id)}'))">🗑️</button>
                             </div>
                         </li>
                     `;
                 });
                 itemsHtml += '</ul>';
 
+                const safeColor = /^#[0-9a-fA-F]{6}$/.test(catColor) ? catColor : '#3498db';
                 catGroup.innerHTML = `
                     <div class="category-header">
-                        <span>${cat}</span>
+                        <span>${escapeHtml(cat)}</span>
                         <div class="category-actions">
-                            <input type="color" class="color-picker-input" value="${catColor}" onchange="changeCategoryColor('${cat}', this.value)">
-                            <span class="category-total">${catIncome > 0 ? `+${catIncome.toLocaleString()}` : ''} ${catExpense > 0 ? `-${catExpense.toLocaleString()}` : ''} ₪</span>
+                            <input type="color" class="color-picker-input" aria-label="צבע קטגוריה" value="${safeColor}" onchange="changeCategoryColorByIndex(${catIndex}, this.value)">
+                            <span class="category-total">${catIncome > 0 ? `+${formatMoney(catIncome)}` : ''} ${catExpense > 0 ? `-${formatMoney(catExpense)}` : ''} ₪</span>
                         </div>
                     </div>
                     ${budgetInfoHtml}
@@ -1198,6 +1427,11 @@
         }
 
         function updatePieChart(filteredTransactions) {
+            if (typeof Chart === 'undefined') return;
+            try { renderPieChart(filteredTransactions); } catch (e) { /* גרף לא זמין — שאר הממשק ממשיך לעבוד */ }
+        }
+
+        function renderPieChart(filteredTransactions) {
             const chartType = chartTypeFilter.value;
             const activeCategories = [];
             const dataValues = [];
@@ -1280,20 +1514,21 @@
                 let html = '<ul class="item-list">';
                 items.forEach(item => {
                     const isIncome = item.type === 'income';
+                    const dateStr = formatTxDate(item);
                     html += `
                         <li>
                             <div class="item-details">
                                 <div>
                                     ${item.isFixed ? '<span class="fixed-badge">קבוע</span>' : ''}
-                                    <strong>${item.desc}</strong>
+                                    <strong>${escapeHtml(item.desc)}</strong>
                                 </div>
-                                <span class="item-subtext">${item.paymentMethod}</span>
+                                <span class="item-subtext">${escapeHtml(item.paymentMethod)}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
-                                    ${isIncome ? '+' : '-'}${item.amount.toLocaleString()} ₪
+                                    ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
-                                <button class="delete-btn" onclick="deleteTransactionFromModal('${item.id}', '${categoryName}', '${type}')">🗑️</button>
+                                <button class="delete-btn" aria-label="מחק תנועה" onclick="deleteTransactionFromModal(decodeURIComponent('${jsArg(item.id)}'), decodeURIComponent('${jsArg(categoryName)}'), decodeURIComponent('${jsArg(type)}'))">🗑️</button>
                             </div>
                         </li>
                     `;
@@ -1310,38 +1545,46 @@
         }
 
         function deleteTransactionFromModal(id, categoryName, type) {
-            deleteTransaction(id);
+            if (!deleteTransaction(id)) return;
             const selMonth = parseInt(selectedMonthEl.value);
             const selYear = parseInt(selectedYearEl.value);
-            const searchTerm = searchInput.value.trim().toLowerCase();
-            const selPayment = filterPaymentMethod.value;
-
-            const filtered = transactions.filter(t => {
-                const isCorrectPeriod = (t.month === selMonth && t.year === selYear) || 
-                                        (t.isFixed && (t.year < selYear || (t.year === selYear && t.month <= selMonth)));
-                const matchesSearch = t.desc.toLowerCase().includes(searchTerm);
-                const matchesPayment = (selPayment === 'ALL' || t.paymentMethod === selPayment);
-                return isCorrectPeriod && matchesSearch && matchesPayment;
-            });
+            const filtered = transactions.filter(t => isInPeriod(t, selMonth, selYear));
 
             openCategoryDetailModal(categoryName, filtered, type);
         }
 
         function deleteTransaction(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (!tx) return false;
+            const msg = tx.isFixed
+                ? 'למחוק את התנועה הקבועה "' + tx.desc + '"? היא תימחק מכל החודשים.'
+                : 'למחוק את התנועה "' + tx.desc + '"?';
+            if (!confirm(msg)) return false;
             transactions = transactions.filter(t => t.id !== id);
+            if (editingId === id) cancelEdit();
             saveCurrentUserData();
             updateUI();
+            return true;
         }
 
-        function changeCategoryColor(cat, color) {
+        function changeCategoryColorByIndex(index, color) {
+            const cat = categories[index];
+            if (!cat) return;
             categoryColors[cat] = color;
             saveCurrentUserData();
             updateUI();
         }
 
         function applyTheme(theme) {
-            if (theme === 'dark') document.body.setAttribute('data-theme', 'dark');
-            else document.body.removeAttribute('data-theme');
+            if (theme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.body.removeAttribute('data-theme');
+                document.documentElement.removeAttribute('data-theme');
+            }
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a202c' : '#2bc48a');
             const label = theme === 'dark' ? '☀️ מצב יום' : '🌙 מצב לילה';
             ['themeToggle', 'authThemeToggle'].forEach(id => {
                 const btn = document.getElementById(id);
@@ -1350,7 +1593,7 @@
         }
 
         function toggleTheme() {
-            const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            const next = (document.body.getAttribute('data-theme') === 'dark' || document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
             applyTheme(next);
             safeStorage.setItem('app_theme', next);
             updateUI();
@@ -1379,22 +1622,24 @@
             }
         }
 
-        function updateCategoryBudget(cat, val) {
-            categoryBudgets[cat] = parseFloat(val) || 0;
+        function updateCategoryBudgetByIndex(index, val) {
+            const cat = categories[index];
+            if (!cat) return;
+            categoryBudgets[cat] = Math.max(0, parseFloat(val) || 0);
             saveCurrentUserData();
         }
 
         function renderManageCatList() {
             const listEl = document.getElementById('manageCatList');
             listEl.innerHTML = '';
-            categories.forEach(cat => {
+            categories.forEach((cat, catIndex) => {
                 const div = document.createElement('div');
                 div.className = 'manage-cat-item';
                 div.innerHTML = `
                     <div class="manage-cat-row">
-                        <span><strong>${cat}</strong></span>
+                        <span><strong>${escapeHtml(cat)}</strong></span>
                     </div>
-                    <input type="number" placeholder="הזן תקציב מקסימלי" value="${categoryBudgets[cat] || ''}" onchange="updateCategoryBudget('${cat}', this.value)">
+                    <input type="number" min="0" placeholder="הזן תקציב מקסימלי" aria-label="תקציב מקסימלי לקטגוריה" value="${categoryBudgets[cat] || ''}" onchange="updateCategoryBudgetByIndex(${catIndex}, this.value)">
                 `;
                 listEl.appendChild(div);
             });
@@ -1402,7 +1647,9 @@
     
         // --- ייצוא / ייבוא נתונים בין מכשירים ---
         function exportData() {
-            const payload = { app: 'MoneyManagement', version: 1, exportedAt: new Date().toISOString(), users: getUsersDB() };
+            const users = JSON.parse(JSON.stringify(getUsersDB()));
+            Object.values(users).forEach(u => { if (u) { delete u.password; delete u.passwordHash; } });
+            const payload = { app: 'MoneyManagement', version: 2, exportedAt: new Date().toISOString(), users };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -1411,6 +1658,9 @@
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            safeStorage.setItem('app_last_export_at', String(Date.now()));
+            backupBannerDismissed = false;
+            checkBackupReminder();
         }
 
         function importData(event) {
@@ -1418,7 +1668,7 @@
             const msg = document.getElementById('importMsg');
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 try {
                     const data = JSON.parse(reader.result);
                     if (data && Array.isArray(data.transactions)) {
@@ -1428,8 +1678,11 @@
                         return;
                     }
                     const imported = data && data.users ? data.users : data;
-                    if (!imported || typeof imported !== 'object') throw new Error('bad format');
-                    const emails = Object.keys(imported).filter(e => imported[e] && imported[e].password);
+                    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error('bad format');
+                    const emails = Object.keys(imported).filter(e => {
+                        const u = imported[e];
+                        return u && typeof u === 'object' && (Array.isArray(u.transactions) || u.fullName || u.email);
+                    });
                     if (!emails.length) throw new Error('no users');
                     const usersDB = getUsersDB();
                     const clash = emails.filter(e => usersDB[e]);
@@ -1437,10 +1690,34 @@
                         msg.textContent = 'הייבוא בוטל.';
                         return;
                     }
-                    emails.forEach(e => { usersDB[e] = imported[e]; });
+                    for (const e of emails) {
+                        const u = imported[e];
+                        u.email = e;
+                        if (!Array.isArray(u.transactions)) u.transactions = [];
+                        if (!Array.isArray(u.categories) || !u.categories.length) u.categories = [...defaultCategoriesList];
+                        if (!u.categoryColors || typeof u.categoryColors !== 'object') u.categoryColors = {};
+                        if (!u.categoryBudgets || typeof u.categoryBudgets !== 'object') u.categoryBudgets = {};
+                        u.targetPercent = clampTargetPercent(u.targetPercent);
+                        if (u.password && !u.passwordHash) {
+                            // גיבוי ישן עם סיסמה גלויה — ממירים לגיבוב
+                            u.passwordHash = await hashPassword(e, String(u.password));
+                        }
+                        delete u.password;
+                        if (!u.passwordHash) {
+                            // גיבוי חדש בלי סיסמה: שומרים סיסמה מקומית קיימת, אחרת ייקבע דרך "שכחת סיסמה"
+                            const existing = usersDB[e];
+                            if (existing && existing.passwordHash) u.passwordHash = existing.passwordHash;
+                            else if (existing && existing.password) u.passwordHash = await hashPassword(e, String(existing.password));
+                            else u.passwordHash = null;
+                        }
+                        usersDB[e] = u;
+                    }
                     safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
                     msg.style.color = 'green';
-                    msg.textContent = '✅ הנתונים יובאו בהצלחה! עכשיו התחבר עם האימייל והסיסמה שלך.';
+                    const needsPassword = emails.some(e => !usersDB[e].passwordHash);
+                    msg.textContent = needsPassword
+                        ? '✅ הנתונים יובאו בהצלחה! לחץ "שכחת סיסמה?" כדי לקבוע סיסמה לחשבון במכשיר הזה, ואז התחבר.'
+                        : '✅ הנתונים יובאו בהצלחה! עכשיו התחבר עם האימייל והסיסמה שלך.';
                     authEmail.value = emails[0];
                 } catch (err) {
                     msg.style.color = 'red';
@@ -1461,30 +1738,42 @@
                     const data = JSON.parse(reader.result);
                     const list = Array.isArray(data) ? data : data.transactions;
                     if (!Array.isArray(list) || !list.length) throw new Error('no transactions');
-                    const existingIds = new Set(transactions.map(t => t.id));
-                    let added = 0;
+                    const existingIds = new Set(transactions.map(t => String(t.id)));
+                    let added = 0, skipped = 0;
                     list.forEach(t => {
-                        if (!t || !t.desc || !(parseFloat(t.amount) > 0)) return;
+                        const amount = t ? parseFloat(t.amount) : NaN;
+                        if (!t || !t.desc || !(amount > 0)) { skipped++; return; }
+                        const month = t.month === undefined ? new Date().getMonth() : t.month;
+                        const year = t.year === undefined ? new Date().getFullYear() : t.year;
+                        if (!Number.isInteger(month) || month < 0 || month > 11 ||
+                            !Number.isInteger(year) || year < 2000 || year > 2100) { skipped++; return; }
+                        let endMonth = null, endYear = null;
+                        if (t.endMonth !== undefined && t.endMonth !== null || t.endYear !== undefined && t.endYear !== null) {
+                            if (!Number.isInteger(t.endMonth) || t.endMonth < 0 || t.endMonth > 11 ||
+                                !Number.isInteger(t.endYear) || t.endYear < 2000 || t.endYear > 2100 ||
+                                t.endYear * 12 + t.endMonth < year * 12 + month) { skipped++; return; }
+                            endMonth = t.endMonth; endYear = t.endYear;
+                        }
+                        const id = t.id ? String(t.id) : null;
+                        if (id && existingIds.has(id)) { skipped++; return; }
                         const tx = {
-                            id: t.id && !existingIds.has(t.id) ? String(t.id) : Date.now().toString() + Math.random().toString(36).slice(2, 7),
+                            id: id || (Date.now().toString() + Math.random().toString(36).slice(2, 7)),
                             desc: String(t.desc),
-                            amount: parseFloat(t.amount),
+                            amount,
                             type: t.type === 'income' ? 'income' : 'expense',
                             category: categories.includes(t.category) ? t.category : categories[0],
-                            paymentMethod: t.paymentMethod || 'כרטיס אשראי',
+                            paymentMethod: t.paymentMethod ? String(t.paymentMethod) : 'כרטיס אשראי',
                             isFixed: !!t.isFixed,
-                            month: Number.isInteger(t.month) ? t.month : new Date().getMonth(),
-                            year: Number.isInteger(t.year) ? t.year : new Date().getFullYear(),
+                            month, year, endMonth, endYear,
                             date: t.date || new Date().toISOString()
                         };
                         transactions.push(tx);
                         existingIds.add(tx.id);
                         added++;
                     });
-                    if (!added) throw new Error('nothing valid');
-                    saveCurrentUserData();
-                    updateUI();
-                    alert('✅ נוספו ' + added + ' תנועות לחשבון שלך.');
+                    if (!added && !skipped) throw new Error('nothing valid');
+                    if (added) { saveCurrentUserData(); updateUI(); }
+                    alert('✅ נוספו ' + added + ' תנועות לחשבון שלך.' + (skipped ? ' דולגו ' + skipped + ' (כפולות או לא תקינות).' : ''));
                 } catch (err) {
                     alert('❌ הקובץ לא תקין או שאין בו תנועות.');
                 }
