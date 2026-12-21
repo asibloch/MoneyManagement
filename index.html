@@ -510,6 +510,10 @@
                     <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()" title="הצג/הסתר סיסמה">👁️</button>
                 </div>
 
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                    <input type="checkbox" id="rememberMe" checked style="width: 18px; height: 18px;">
+                    זכור אותי במכשיר הזה
+                </label>
                 <div id="authError" class="error-message"></div>
                 <button type="submit" id="authSubmitBtn" class="btn-primary">התחבר</button>
             </form>
@@ -924,6 +928,12 @@
 
         function loginUser(userData) {
             currentUser = userData;
+            const remember = document.getElementById('rememberMe');
+            if (!remember || remember.checked) {
+                safeStorage.setItem('app_remembered_user', userData.email);
+            } else {
+                safeStorage.setItem('app_remembered_user', '');
+            }
             authSection.style.display = 'none';
             appSection.style.display = 'block';
             userGreeting.textContent = `היי, ${userData.fullName}`;
@@ -935,6 +945,7 @@
 
         function logout() {
             currentUser = null;
+            safeStorage.setItem('app_remembered_user', '');
             authSection.style.display = 'block';
             appSection.style.display = 'none';
             authForm.reset();
@@ -1445,6 +1456,14 @@
             };
             reader.readAsText(file);
         }
+    
+        // התחברות אוטומטית אם "זכור אותי" פעיל
+        (function autoLogin() {
+            const remembered = safeStorage.getItem('app_remembered_user');
+            if (!remembered) return;
+            const usersDB = getUsersDB();
+            if (usersDB[remembered]) loginUser(usersDB[remembered]);
+        })();
     </script>
 </body>
 </html>
