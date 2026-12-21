@@ -539,9 +539,9 @@
         [data-theme="dark"] .summary-item.alert-danger span { color: #ff8a8a !important; }
 
         /* באנר גיבוי: כפתורים שלא נדחסים בגלל width:100% הכללי */
-        #backupBanner .banner-actions { display: flex; gap: 8px; align-items: stretch; }
-        #backupBanner .banner-actions .btn-primary { flex: 1 1 auto; width: auto; min-width: 0; white-space: nowrap; }
-        #backupBanner .banner-actions .btn-small { flex: 0 0 48px; width: 48px; min-width: 48px; text-align: center; }
+        .banner-actions { display: flex; gap: 8px; align-items: stretch; }
+        .banner-actions .btn-primary { flex: 1 1 auto; width: auto; min-width: 0; white-space: nowrap; }
+        .banner-actions .btn-small { flex: 0 0 48px; width: 48px; min-width: 48px; text-align: center; }
 
         html, body { overflow-x: hidden; max-width: 100%; }
 
@@ -628,6 +628,7 @@
             </select>
                 <button class="btn-small" onclick="openModal()" data-i18n="manageCategories">⚙️ ניהול קטגוריות</button>
                 <button class="btn-small" onclick="exportData()" data-i18n="exportData">📤 ייצוא נתונים</button>
+                <button class="btn-small" onclick="exportCsv()" data-i18n="exportCsv">📊 ייצוא CSV</button>
                 <label class="btn-small" style="cursor: pointer;"><span data-i18n="addTransactions">📥 הוספת תנועות</span><input type="file" accept=".json,application/json" style="display: none;" onchange="importTransactions(event)"></label>
                 <button class="btn-small" onclick="logout()" data-i18n="logout">התנתק 🚪</button>
             </div>
@@ -638,6 +639,14 @@
             <div class="banner-actions">
                 <button type="button" class="btn-primary" onclick="exportData()" data-i18n="exportBackupNow">📤 ייצוא גיבוי עכשיו</button>
                 <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי" data-i18n-aria="closeBackupReminder">✕</button>
+            </div>
+        </div>
+
+        <div id="entryBanner" class="card" style="display: none; border: 1px solid var(--accent);">
+            <p style="margin: 0 0 10px; font-size: 0.9rem;"><span data-i18n="entryReminder">👋 לא הוספת תנועות כבר כמה ימים. רוצה לעדכן מה קרה בינתיים?</span></p>
+            <div class="banner-actions">
+                <button type="button" class="btn-primary" onclick="goToAddTransaction()" data-i18n="entryReminderBtn">➕ הוסף תנועה עכשיו</button>
+                <button type="button" class="btn-small" onclick="dismissEntryBanner()" aria-label="סגור תזכורת הזנה" data-i18n-aria="closeEntryReminder">✕</button>
             </div>
         </div>
 
@@ -663,8 +672,28 @@
             <p id="targetStatus" style="font-size: 0.85rem; color: var(--subtext-color); margin-top: 8px;"></p>
         </div>
 
-        <!-- הוספת תנועה -->
+        <!-- יעד חיסכון -->
         <div class="card">
+            <h2 data-i18n="savingsGoal">🐷 יעד חיסכון</h2>
+            <div class="form-group">
+                <input type="text" id="savingsName" placeholder="שם היעד (לדוגמה: טיול ליפן)" data-i18n-ph="savingsGoalNamePh" aria-label="שם היעד" data-i18n-aria="savingsGoalNamePh">
+                <div class="form-row">
+                    <input type="number" id="savingsTarget" step="0.01" min="0" placeholder="סכום יעד (₪)" data-i18n-ph="savingsTargetPh" aria-label="סכום יעד" data-i18n-aria="savingsTargetPh">
+                    <input type="number" id="savingsSaved" step="0.01" min="0" placeholder="נחסך עד עכשיו (₪)" data-i18n-ph="savingsSavedPh" aria-label="נחסך עד עכשיו" data-i18n-aria="savingsSavedPh">
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn-primary" onclick="saveSavingsGoal()" data-i18n="savingsSave">שמור יעד</button>
+                    <button type="button" class="btn-small" onclick="clearSavingsGoal()" data-i18n="savingsClear">נקה יעד</button>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div id="savingsProgressBar" class="progress-bar"></div>
+            </div>
+            <p id="savingsStatus" style="font-size: 0.85rem; color: var(--subtext-color); margin-top: 8px;"></p>
+        </div>
+
+        <!-- הוספת תנועה -->
+        <div class="card" id="addTxCard">
             <h2 data-i18n="addTransaction">➕ הוספת תנועה חדשה</h2>
             <form id="financeForm" class="form-group">
                 <input type="text" id="desc" placeholder="תיאור (לדוגמה: משכורת, דלק, רמי לוי)" data-i18n-ph="descPh" aria-label="תיאור התנועה" data-i18n-aria="descAria" required>
@@ -721,6 +750,26 @@
                 <div class="summary-item" id="usedPercentBox">
                     <span data-i18n="budgetUsed">ניצול תקציב</span>
                     <span id="usedPercent">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- סטטיסטיקה מהירה -->
+        <div class="card">
+            <h2 data-i18n="quickStats">⚡ סטטיסטיקה מהירה</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span data-i18n="dailyAvgExpense">ממוצע הוצאה יומי</span>
+                    <span id="statDailyAvg" class="expense-text">0 ₪</span>
+                    <span id="statDailyAvgNote" style="font-size: 0.75rem; font-weight: normal; color: var(--subtext-color);"></span>
+                </div>
+                <div class="summary-item">
+                    <span data-i18n="mostExpensiveDay">היום הכי יקר</span>
+                    <span id="statMostExpensiveDay">—</span>
+                </div>
+                <div class="summary-item" style="grid-column: 1 / -1;">
+                    <span data-i18n="largestExpenseCategory">הקטגוריה הכי גדולה בהוצאות</span>
+                    <span id="statLargestCategory">—</span>
                 </div>
             </div>
         </div>
@@ -900,6 +949,23 @@
                 invalidBackupFile: '❌ הקובץ לא תקין. ודא שזה קובץ הגיבוי שייצאת מהאתר.',
                 txAdded: '✅ נוספו {added} תנועות לחשבון שלך.', txSkipped: ' דולגו {skipped} (כפולות או לא תקינות).',
                 invalidTxFile: '❌ הקובץ לא תקין או שאין בו תנועות.',
+                exportCsv: '📊 ייצוא CSV',
+                entryReminder: '👋 לא הוספת תנועות כבר כמה ימים. רוצה לעדכן מה קרה בינתיים?',
+                entryReminderBtn: '➕ הוסף תנועה עכשיו', closeEntryReminder: 'סגור תזכורת הזנה',
+                savingsGoal: '🐷 יעד חיסכון', savingsGoalNamePh: 'שם היעד (לדוגמה: טיול ליפן)',
+                savingsTargetPh: 'סכום יעד (₪)', savingsSavedPh: 'נחסך עד עכשיו (₪)',
+                savingsSave: 'שמור יעד', savingsClear: 'נקה יעד',
+                savingsLine: 'נחסכו {saved} ₪ מתוך {target} ₪ ({percent}%)',
+                savingsRemaining: 'נשארו עוד {remaining} ₪', savingsReached: '🎉 הגעת ליעד!',
+                savingsInvalid: 'נא להזין סכום יעד גדול מאפס וסכום שנחסך שאינו שלילי.',
+                quickStats: '⚡ סטטיסטיקה מהירה', dailyAvgExpense: 'ממוצע הוצאה יומי',
+                dailyAvgElapsed: 'לפי {days} ימים שעברו החודש', dailyAvgFull: 'לפי {days} ימי החודש',
+                mostExpensiveDay: 'היום הכי יקר', largestExpenseCategory: 'הקטגוריה הכי גדולה בהוצאות',
+                duplicateTx: 'שכפל תנועה', duplicatedTx: '✅ התנועה שוכפלה לחודש המוצג.',
+                csvDate: 'תאריך', csvMonth: 'חודש', csvYear: 'שנה', csvDesc: 'תיאור', csvAmount: 'סכום',
+                csvType: 'סוג', csvCategory: 'קטגוריה', csvPayment: 'אמצעי תשלום', csvFixed: 'קבועה',
+                csvEndMonth: 'חודש סיום', csvEndYear: 'שנת סיום', csvIncome: 'הכנסה', csvExpense: 'הוצאה',
+                csvYes: 'כן', csvNo: 'לא',
                 months: ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
             },
             en: {
@@ -955,6 +1021,23 @@
                 invalidBackupFile: '❌ Invalid file. Make sure it is the backup file you exported from the site.',
                 txAdded: '✅ Added {added} transactions to your account.', txSkipped: ' Skipped {skipped} (duplicates or invalid).',
                 invalidTxFile: '❌ Invalid file or it contains no transactions.',
+                exportCsv: '📊 Export CSV',
+                entryReminder: "👋 You haven't added transactions in a few days. Want to catch up?",
+                entryReminderBtn: '➕ Add a transaction now', closeEntryReminder: 'Close entry reminder',
+                savingsGoal: '🐷 Savings goal', savingsGoalNamePh: 'Goal name (e.g. trip to Japan)',
+                savingsTargetPh: 'Target amount (₪)', savingsSavedPh: 'Saved so far (₪)',
+                savingsSave: 'Save goal', savingsClear: 'Clear goal',
+                savingsLine: 'Saved {saved} ₪ of {target} ₪ ({percent}%)',
+                savingsRemaining: '{remaining} ₪ to go', savingsReached: '🎉 Goal reached!',
+                savingsInvalid: 'Please enter a target greater than zero and a saved amount that is not negative.',
+                quickStats: '⚡ Quick stats', dailyAvgExpense: 'Average daily expense',
+                dailyAvgElapsed: 'Over {days} days so far this month', dailyAvgFull: 'Over {days} days in the month',
+                mostExpensiveDay: 'Most expensive day', largestExpenseCategory: 'Largest expense category',
+                duplicateTx: 'Duplicate transaction', duplicatedTx: '✅ Transaction duplicated into the displayed month.',
+                csvDate: 'Date', csvMonth: 'Month', csvYear: 'Year', csvDesc: 'Description', csvAmount: 'Amount',
+                csvType: 'Type', csvCategory: 'Category', csvPayment: 'Payment method', csvFixed: 'Fixed',
+                csvEndMonth: 'End month', csvEndYear: 'End year', csvIncome: 'Income', csvExpense: 'Expense',
+                csvYes: 'Yes', csvNo: 'No',
                 months: ['January','February','March','April','May','June','July','August','September','October','November','December']
             },
             ja: {
@@ -1010,6 +1093,23 @@
                 invalidBackupFile: '❌ 無効なファイルです。サイトからエクスポートしたバックアップファイルか確認してください。',
                 txAdded: '✅ {added}件の取引をアカウントに追加しました。', txSkipped: ' {skipped}件をスキップしました（重複または無効）。',
                 invalidTxFile: '❌ 無効なファイルか、取引が含まれていません。',
+                exportCsv: '📊 CSVをエクスポート',
+                entryReminder: '👋 ここ数日、取引を追加していません。まとめて記録しますか？',
+                entryReminderBtn: '➕ 今すぐ取引を追加', closeEntryReminder: '入力リマインダーを閉じる',
+                savingsGoal: '🐷 貯金目標', savingsGoalNamePh: '目標名（例：日本旅行）',
+                savingsTargetPh: '目標金額（₪）', savingsSavedPh: 'これまでに貯めた金額（₪）',
+                savingsSave: '目標を保存', savingsClear: '目標をクリア',
+                savingsLine: '{target} ₪ のうち {saved} ₪ を貯金（{percent}%）',
+                savingsRemaining: 'あと {remaining} ₪', savingsReached: '🎉 目標達成！',
+                savingsInvalid: '0より大きい目標金額と、負でない貯金額を入力してください。',
+                quickStats: '⚡ クイック統計', dailyAvgExpense: '1日あたりの平均支出',
+                dailyAvgElapsed: '今月の経過{days}日間', dailyAvgFull: '月の{days}日間',
+                mostExpensiveDay: '最も支出が多かった日', largestExpenseCategory: '支出が最も大きいカテゴリ',
+                duplicateTx: '取引を複製', duplicatedTx: '✅ 取引を表示中の月に複製しました。',
+                csvDate: '日付', csvMonth: '月', csvYear: '年', csvDesc: '説明', csvAmount: '金額',
+                csvType: '種類', csvCategory: 'カテゴリ', csvPayment: '支払い方法', csvFixed: '固定',
+                csvEndMonth: '終了月', csvEndYear: '終了年', csvIncome: '収入', csvExpense: '支出',
+                csvYes: 'はい', csvNo: 'いいえ',
                 months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
             }
         };
@@ -1159,8 +1259,197 @@
             if (!t.date) return '';
             const d = new Date(t.date);
             if (isNaN(d)) return '';
-            return d.toLocaleDateString('he-IL');
+            return d.toLocaleDateString(LANG_LOCALES[currentLang] || 'he-IL');
         }
+
+        // מיון תנועות: הכנסות קודם, ובתוך כל קבוצה מהסכום הגדול לקטן
+        function sortTransactions(list) {
+            return [...list].sort((a, b) => {
+                const rankA = a.type === 'income' ? 0 : 1;
+                const rankB = b.type === 'income' ? 0 : 1;
+                if (rankA !== rankB) return rankA - rankB;
+                return (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0);
+            });
+        }
+        function markTransactionAdded() {
+            if (currentUser) currentUser.lastTxAddedAt = Date.now();
+        }
+        function checkEntryReminder() {
+            const banner = document.getElementById('entryBanner');
+            if (!banner) return;
+            if (!currentUser || !transactions.length) { banner.style.display = 'none'; return; }
+            const todayStr = new Date().toISOString().slice(0, 10);
+            if (safeStorage.getItem('app_entry_reminder_dismissed') === todayStr) { banner.style.display = 'none'; return; }
+            let last = parseInt(currentUser.lastTxAddedAt || '0', 10) || 0;
+            if (!last) {
+                transactions.forEach(tx => {
+                    const d = tx.date ? new Date(tx.date).getTime() : 0;
+                    if (d && d <= Date.now() && d > last) last = d;
+                });
+            }
+            const threeDays = 3 * 24 * 60 * 60 * 1000;
+            banner.style.display = (last && Date.now() - last > threeDays) ? 'block' : 'none';
+        }
+        function dismissEntryBanner() {
+            safeStorage.setItem('app_entry_reminder_dismissed', new Date().toISOString().slice(0, 10));
+            document.getElementById('entryBanner').style.display = 'none';
+        }
+        function goToAddTransaction() {
+            const card = document.getElementById('addTxCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (descInput) descInput.focus();
+        }
+
+        // --- יעד חיסכון ---
+        function renderSavingsGoal() {
+            const bar = document.getElementById('savingsProgressBar');
+            const status = document.getElementById('savingsStatus');
+            if (!bar || !status) return;
+            const goal = currentUser && currentUser.savingsGoal;
+            if (!goal || !(parseFloat(goal.target) > 0)) {
+                bar.style.width = '0%';
+                status.textContent = '';
+                return;
+            }
+            const target = parseFloat(goal.target) || 0;
+            const saved = Math.max(0, parseFloat(goal.saved) || 0);
+            const percent = Math.min(100, (saved / target) * 100);
+            bar.style.width = percent + '%';
+            bar.style.backgroundColor = 'var(--primary)';
+            const namePart = goal.name ? goal.name + ' — ' : '';
+            status.textContent = namePart + t('savingsLine', { saved: formatMoney(saved), target: formatMoney(target), percent: percent.toFixed(1) })
+                + ' · ' + (saved >= target ? t('savingsReached') : t('savingsRemaining', { remaining: formatMoney(target - saved) }));
+        }
+        function fillSavingsInputs() {
+            const goal = (currentUser && currentUser.savingsGoal) || {};
+            document.getElementById('savingsName').value = goal.name || '';
+            document.getElementById('savingsTarget').value = goal.target || '';
+            document.getElementById('savingsSaved').value = goal.saved || '';
+        }
+        function saveSavingsGoal() {
+            if (!currentUser) return;
+            const name = document.getElementById('savingsName').value.trim();
+            const target = parseFloat(document.getElementById('savingsTarget').value);
+            const saved = parseFloat(document.getElementById('savingsSaved').value || '0');
+            if (!(target > 0) || !(saved >= 0)) { alert(t('savingsInvalid')); return; }
+            currentUser.savingsGoal = { name, target, saved };
+            saveCurrentUserData();
+            renderSavingsGoal();
+        }
+        function clearSavingsGoal() {
+            if (!currentUser) return;
+            delete currentUser.savingsGoal;
+            saveCurrentUserData();
+            fillSavingsInputs();
+            renderSavingsGoal();
+        }
+
+        // --- סטטיסטיקה מהירה ---
+        function renderQuickStats(periodTransactions, totalExpense, selMonth, selYear) {
+            const avgEl = document.getElementById('statDailyAvg');
+            const noteEl = document.getElementById('statDailyAvgNote');
+            const dayEl = document.getElementById('statMostExpensiveDay');
+            const catEl = document.getElementById('statLargestCategory');
+            if (!avgEl || !dayEl || !catEl) return;
+            const now = new Date();
+            const daysInMonth = new Date(selYear, selMonth + 1, 0).getDate();
+            const isCurrent = selMonth === now.getMonth() && selYear === now.getFullYear();
+            const denom = isCurrent ? Math.max(1, now.getDate()) : daysInMonth;
+            avgEl.textContent = formatMoney(totalExpense / denom) + ' ₪';
+            noteEl.textContent = t(isCurrent ? 'dailyAvgElapsed' : 'dailyAvgFull', { days: denom });
+
+            const expenses = periodTransactions.filter(tx => tx.type !== 'income');
+            if (!expenses.length) { dayEl.textContent = '—'; catEl.textContent = '—'; return; }
+
+            const byDay = {};
+            expenses.forEach(tx => {
+                let day = null;
+                if (tx.date) {
+                    const d = new Date(tx.date);
+                    if (!isNaN(d)) day = d.getUTCDate();
+                }
+                if (!day || day < 1 || day > daysInMonth) day = 1;
+                byDay[day] = (byDay[day] || 0) + (parseFloat(tx.amount) || 0);
+            });
+            let bestDay = null, bestDayTotal = 0;
+            Object.keys(byDay).forEach(day => {
+                if (byDay[day] > bestDayTotal) { bestDayTotal = byDay[day]; bestDay = parseInt(day, 10); }
+            });
+            const bestDate = new Date(Date.UTC(selYear, selMonth, bestDay));
+            dayEl.textContent = bestDate.toLocaleDateString(LANG_LOCALES[currentLang] || 'he-IL')
+                + ' · ' + formatMoney(bestDayTotal) + ' ₪';
+
+            const byCat = {};
+            expenses.forEach(tx => { byCat[tx.category] = (byCat[tx.category] || 0) + (parseFloat(tx.amount) || 0); });
+            let bestCat = null, bestCatTotal = 0;
+            Object.keys(byCat).forEach(cat => {
+                if (byCat[cat] > bestCatTotal) { bestCatTotal = byCat[cat]; bestCat = cat; }
+            });
+            catEl.textContent = bestCat + ' · ' + formatMoney(bestCatTotal) + ' ₪';
+        }
+
+        // --- שכפול תנועה ---
+        function duplicateTransaction(id) {
+            const tx = transactions.find(x => x.id === id);
+            if (!tx) return false;
+            const selMonth = parseInt(selectedMonthEl.value);
+            const selYear = parseInt(selectedYearEl.value);
+            const now = new Date();
+            const isCurrentPeriod = selMonth === now.getMonth() && selYear === now.getFullYear();
+            const copy = Object.assign({}, tx, {
+                id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+                month: selMonth,
+                year: selYear,
+                date: isCurrentPeriod ? now.toISOString() : new Date(Date.UTC(selYear, selMonth, 1)).toISOString()
+            });
+            transactions.push(copy);
+            markTransactionAdded();
+            saveCurrentUserData();
+            updateUI();
+            checkBackupReminder();
+            alert(t('duplicatedTx'));
+            return true;
+        }
+        function duplicateTransactionFromModal(id, categoryName, type) {
+            if (!duplicateTransaction(id)) return;
+            const selMonth = parseInt(selectedMonthEl.value);
+            const selYear = parseInt(selectedYearEl.value);
+            const filtered = transactions.filter(tx => isInPeriod(tx, selMonth, selYear));
+            openCategoryDetailModal(categoryName, filtered, type);
+        }
+
+        // --- ייצוא CSV ---
+        function exportCsv() {
+            if (!currentUser) return;
+            const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const header = [t('csvDate'), t('csvMonth'), t('csvYear'), t('csvDesc'), t('csvAmount'), t('csvType'),
+                t('csvCategory'), t('csvPayment'), t('csvFixed'), t('csvEndMonth'), t('csvEndYear')];
+            const lines = [header.map(esc).join(',')];
+            sortTransactions(transactions).forEach(tx => {
+                lines.push([
+                    tx.date ? String(tx.date).slice(0, 10) : '',
+                    Number.isInteger(tx.month) ? tx.month + 1 : '',
+                    tx.year || '',
+                    tx.desc || '',
+                    parseFloat(tx.amount) || 0,
+                    tx.type === 'income' ? t('csvIncome') : t('csvExpense'),
+                    tx.category || '',
+                    paymentLabel(tx.paymentMethod),
+                    tx.isFixed ? t('csvYes') : t('csvNo'),
+                    Number.isInteger(tx.endMonth) ? tx.endMonth + 1 : '',
+                    Number.isInteger(tx.endYear) ? tx.endYear : ''
+                ].map(esc).join(','));
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'moneymanagement-transactions.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }
+
         async function hashPassword(email, password) {
             const text = email.trim().toLowerCase() + ':' + password;
             if (window.crypto && crypto.subtle) {
@@ -1340,6 +1629,7 @@
             renderCategoriesSelect();
             updateUI();
             checkBackupReminder();
+            checkEntryReminder();
         }
 
         let backupBannerDismissed = false;
@@ -1376,6 +1666,7 @@
             categoryBudgets = userData.categoryBudgets || {};
             targetPercentInput.value = userData.targetPercent || 80;
             transactions = userData.transactions || [];
+            fillSavingsInputs();
 
             categories.forEach((cat, index) => {
                 if (!categoryColors[cat]) {
@@ -1473,6 +1764,7 @@
                     month: selectedMonth, year: selectedYear, endMonth, endYear,
                     date: txDate
                 });
+                markTransactionAdded();
             }
             saveCurrentUserData();
             updateUI();
@@ -1603,11 +1895,14 @@
                 targetStatus.style.color = 'var(--subtext-color)';
             }
 
+            renderQuickStats(periodTransactions, totalExpense, selMonth, selYear);
+            renderSavingsGoal();
+            checkEntryReminder();
             updatePieChart(periodTransactions);
 
             groupedList.innerHTML = '';
             categories.forEach((cat, catIndex) => {
-                const catItems = filtered.filter(t => t.category === cat);
+                const catItems = sortTransactions(filtered.filter(t => t.category === cat));
                 if (catItems.length === 0) return;
 
                 const catExpense = catItems.reduce((acc, curr) => curr.type === 'expense' ? acc + curr.amount : acc, 0);
@@ -1644,6 +1939,7 @@
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
                                     ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
+                                <button class="delete-btn" aria-label="${t('duplicateTx')}" title="${t('duplicateTx')}" onclick="duplicateTransaction(decodeURIComponent('${jsArg(item.id)}'))">📋</button>
                                 <button class="delete-btn" aria-label="${t('editTx')}" onclick="startEdit(decodeURIComponent('${jsArg(item.id)}'))">✏️</button>
                                 <button class="delete-btn" aria-label="${t('deleteTx')}" onclick="deleteTransaction(decodeURIComponent('${jsArg(item.id)}'))">🗑️</button>
                             </div>
@@ -1752,7 +2048,7 @@
             
             modalTitle.textContent = t('categoryDetailTitle', { category: categoryName });
 
-            const items = filteredTransactions.filter(t => t.category === categoryName && t.type === type);
+            const items = sortTransactions(filteredTransactions.filter(t => t.category === categoryName && t.type === type));
 
             if (items.length === 0) {
                 modalContent.innerHTML = '<p style="text-align: center; color: var(--subtext-color);">' + t('noTxCategory') + '</p>';
@@ -1774,6 +2070,7 @@
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
                                     ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
+                                <button class="delete-btn" aria-label="${t('duplicateTx')}" title="${t('duplicateTx')}" onclick="duplicateTransactionFromModal(decodeURIComponent('${jsArg(item.id)}'), decodeURIComponent('${jsArg(categoryName)}'), decodeURIComponent('${jsArg(type)}'))">📋</button>
                                 <button class="delete-btn" aria-label="${t('deleteTx')}" onclick="deleteTransactionFromModal(decodeURIComponent('${jsArg(item.id)}'), decodeURIComponent('${jsArg(categoryName)}'), decodeURIComponent('${jsArg(type)}'))">🗑️</button>
                             </div>
                         </li>
@@ -2018,7 +2315,7 @@
                         added++;
                     });
                     if (!added && !skipped) throw new Error('nothing valid');
-                    if (added) { saveCurrentUserData(); updateUI(); }
+                    if (added) { markTransactionAdded(); saveCurrentUserData(); updateUI(); }
                     alert(t('txAdded', { added }) + (skipped ? t('txSkipped', { skipped }) : ''));
                 } catch (err) {
                     alert(t('invalidTxFile'));
