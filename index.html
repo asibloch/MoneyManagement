@@ -22,6 +22,7 @@
     <script>
       // מניעת הבהוב: החלת ערכת הנושא השמורה לפני ציור הדף
       try { if (localStorage.getItem('app_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+      try { var _l = localStorage.getItem('app_language') || 'he'; document.documentElement.lang = _l; document.documentElement.dir = _l === 'he' ? 'rtl' : 'ltr'; } catch (e) {}
     </script>
     <style>
         *, *::before, *::after {
@@ -543,6 +544,16 @@
         #backupBanner .banner-actions .btn-small { flex: 0 0 48px; width: 48px; min-width: 48px; text-align: center; }
 
         html, body { overflow-x: hidden; max-width: 100%; }
+
+        .lang-select { width: auto; max-width: 130px; padding: 8px 10px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; flex: none; }
+        .auth-top-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .auth-top-row .theme-toggle-btn { margin-bottom: 0 !important; }
+
+        /* LTR (English / 日本語): חץ הבורר ועין הסיסמה בצד הנכון */
+        [dir="ltr"] select { background-position: right 12px center; padding-left: 12px; padding-right: 36px; }
+        [dir="ltr"] .lang-select { padding-right: 28px; }
+        [dir="ltr"] .password-wrapper input { padding-left: 12px; padding-right: 40px; }
+        [dir="ltr"] .toggle-password-btn { left: auto; right: 10px; }
     </style>
 </head>
 <body>
@@ -550,50 +561,54 @@
     <!-- מסך התחברות / הרשמה / איפוס סיסמה -->
     <div id="authSection" class="container auth-container">
         <div id="loginRegisterCard" class="card">
-            <h2 id="authTitle">🔑 התחברות למערכת</h2>
-            <button type="button" id="authThemeToggle" class="theme-toggle-btn" onclick="toggleTheme()" style="margin-bottom: 12px;">🌙 מצב לילה</button>
+            <h2 id="authTitle" data-i18n="loginTitle">🔑 התחברות למערכת</h2>
+            <div class="auth-top-row"><button type="button" id="authThemeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button><select class="lang-select" aria-label="Language / שפה / 言語" onchange="applyLanguage(this.value)">
+                <option value="he">עברית</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+            </select></div>
             <div id="incognitoAlert" class="incognito-alert">
-                ℹ️ גלישה בסתר פעילה: הנתונים יישמרו רק לסשן הנוכחי.
+                <span data-i18n="incognito">ℹ️ גלישה בסתר פעילה: הנתונים יישמרו רק לסשן הנוכחי.</span>
             </div>
             <form id="authForm" class="form-group">
-                <input type="text" id="authFullName" placeholder="שם מלא (בעברית או אנגלית)" aria-label="שם מלא" style="display: none;">
-                <input type="email" id="authEmail" placeholder="כתובת אימייל" aria-label="כתובת אימייל" autocomplete="email" required>
+                <input type="text" id="authFullName" placeholder="שם מלא (בעברית או אנגלית)" data-i18n-ph="fullNamePh" aria-label="שם מלא" data-i18n-aria="fullName" style="display: none;">
+                <input type="email" id="authEmail" placeholder="כתובת אימייל" data-i18n-ph="emailPh" aria-label="כתובת אימייל" data-i18n-aria="emailPh" autocomplete="email" required>
                 
                 <div class="password-wrapper">
-                    <input type="password" id="authPassword" placeholder="סיסמה (לפחות 6 תווים)" aria-label="סיסמה" minlength="6" autocomplete="current-password" required>
-                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()" title="הצג/הסתר סיסמה" aria-label="הצג או הסתר סיסמה">👁️</button>
+                    <input type="password" id="authPassword" placeholder="סיסמה (לפחות 6 תווים)" data-i18n-ph="passwordPh" aria-label="סיסמה" data-i18n-aria="password" minlength="6" autocomplete="current-password" required>
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()" title="הצג/הסתר סיסמה" data-i18n-title="togglePassword" aria-label="הצג או הסתר סיסמה" data-i18n-aria="togglePassword">👁️</button>
                 </div>
 
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
                     <input type="checkbox" id="rememberMe" checked style="width: 18px; height: 18px;">
-                    זכור אותי במכשיר הזה
+                    <span data-i18n="rememberMe">זכור אותי במכשיר הזה</span>
                 </label>
                 <div id="authError" class="error-message"></div>
-                <button type="submit" id="authSubmitBtn" class="btn-primary">התחבר</button>
+                <button type="submit" id="authSubmitBtn" class="btn-primary" data-i18n="login">התחבר</button>
             </form>
             <div style="display: flex; justify-content: space-between; margin-top: 10px;">
-                <button type="button" id="authToggleLink" class="auth-toggle-link" onclick="toggleAuthMode()">אין לך חשבון? הרשמה</button>
-                <button type="button" class="auth-toggle-link" onclick="showForgotSection()" style="color: var(--subtext-color);">שכחת סיסמה?</button>
+                <button type="button" id="authToggleLink" class="auth-toggle-link" onclick="toggleAuthMode()" data-i18n="noAccount">אין לך חשבון? הרשמה</button>
+                <button type="button" class="auth-toggle-link" onclick="showForgotSection()" style="color: var(--subtext-color);" data-i18n="forgotPassword">שכחת סיסמה?</button>
             </div>
             <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #ddd; text-align: center;">
-                <p style="font-size: 0.85rem; color: var(--subtext-color); margin-bottom: 8px;">עובר ממכשיר אחר? ייבא את הנתונים שייצאת ממנו:</p>
-                <label class="btn-small" style="cursor: pointer; display: inline-block;">📥 ייבוא נתונים<input type="file" id="importFile" accept=".json,application/json" style="display: none;" onchange="importData(event)"></label>
+                <p style="font-size: 0.85rem; color: var(--subtext-color); margin-bottom: 8px;" data-i18n="importFromDevice">עובר ממכשיר אחר? ייבא את הנתונים שייצאת ממנו:</p>
+                <label class="btn-small" style="cursor: pointer; display: inline-block;"><span data-i18n="importData">📥 ייבוא נתונים</span><input type="file" id="importFile" accept=".json,application/json" style="display: none;" onchange="importData(event)"></label>
                 <p id="importMsg" style="font-size: 0.85rem; margin-top: 8px;"></p>
             </div>
         </div>
 
         <div id="forgotPasswordCard" class="card" style="display: none;">
-            <h2>🔄 שחזור ואיפוס סיסמה</h2>
-            <p style="font-size: 0.85rem; color: var(--subtext-color);">הזן את האימייל של החשבון שלך כדי לאפס את הסיסמה מיד.</p>
+            <h2 data-i18n="resetTitle">🔄 שחזור ואיפוס סיסמה</h2>
+            <p style="font-size: 0.85rem; color: var(--subtext-color);"><span data-i18n="resetHint">הזן את האימייל של החשבון שלך כדי לאפס את הסיסמה מיד.</span></p>
             <form id="forgotForm" class="form-group">
-                <input type="email" id="forgotEmail" placeholder="כתובת אימייל" aria-label="כתובת אימייל" required>
-                <input type="password" id="newResetPassword" placeholder="סיסמה חדשה (לפחות 6 תווים)" aria-label="סיסמה חדשה" minlength="6" required>
+                <input type="email" id="forgotEmail" placeholder="כתובת אימייל" data-i18n-ph="emailPh" aria-label="כתובת אימייל" data-i18n-aria="emailPh" required>
+                <input type="password" id="newResetPassword" placeholder="סיסמה חדשה (לפחות 6 תווים)" data-i18n-ph="newPasswordPh" aria-label="סיסמה חדשה" data-i18n-aria="newPassword" minlength="6" required>
                 <div id="forgotError" class="error-message"></div>
                 <div id="forgotSuccess" class="success-message"></div>
-                <button type="submit" class="btn-primary">עדכן סיסמה חדשה</button>
+                <button type="submit" class="btn-primary" data-i18n="updatePassword">עדכן סיסמה חדשה</button>
             </form>
             <div style="text-align: center; margin-top: 15px;">
-                <button type="button" class="auth-toggle-link" onclick="showLoginSection()">⬅️ חזרה למסך התחברות</button>
+                <button type="button" class="auth-toggle-link" onclick="showLoginSection()" data-i18n="backToLogin">⬅️ חזרה למסך התחברות</button>
             </div>
         </div>
     </div>
@@ -602,41 +617,45 @@
     <div id="appSection" class="container" style="display: none;">
         <div class="header-top">
             <div>
-                <h1>💰 מנהל תקציב ויעדים</h1>
+                <h1 data-i18n="appTitle">💰 מנהל תקציב ויעדים</h1>
                 <div id="userGreeting" class="user-greeting">היי, </div>
             </div>
             <div class="user-actions">
-                <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
-                <button class="btn-small" onclick="openModal()">⚙️ ניהול קטגוריות</button>
-                <button class="btn-small" onclick="exportData()">📤 ייצוא נתונים</button>
-                <label class="btn-small" style="cursor: pointer;">📥 הוספת תנועות<input type="file" accept=".json,application/json" style="display: none;" onchange="importTransactions(event)"></label>
-                <button class="btn-small" onclick="logout()">התנתק 🚪</button>
+                <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button><select class="lang-select" aria-label="Language / שפה / 言語" onchange="applyLanguage(this.value)">
+                <option value="he">עברית</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+            </select>
+                <button class="btn-small" onclick="openModal()" data-i18n="manageCategories">⚙️ ניהול קטגוריות</button>
+                <button class="btn-small" onclick="exportData()" data-i18n="exportData">📤 ייצוא נתונים</button>
+                <label class="btn-small" style="cursor: pointer;"><span data-i18n="addTransactions">📥 הוספת תנועות</span><input type="file" accept=".json,application/json" style="display: none;" onchange="importTransactions(event)"></label>
+                <button class="btn-small" onclick="logout()" data-i18n="logout">התנתק 🚪</button>
             </div>
         </div>
 
         <div id="backupBanner" class="card" style="display: none; border: 1px solid var(--accent);">
-            <p style="margin: 0 0 10px; font-size: 0.9rem;">💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.</p>
+            <p style="margin: 0 0 10px; font-size: 0.9rem;"><span data-i18n="backupBanner">💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.</span></p>
             <div class="banner-actions">
-                <button type="button" class="btn-primary" onclick="exportData()">📤 ייצוא גיבוי עכשיו</button>
-                <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי">✕</button>
+                <button type="button" class="btn-primary" onclick="exportData()" data-i18n="exportBackupNow">📤 ייצוא גיבוי עכשיו</button>
+                <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי" data-i18n-aria="closeBackupReminder">✕</button>
             </div>
         </div>
 
         <!-- בחירת חודש/שנה -->
         <div class="card">
-            <h2>📅 בחירת תקופה לתצוגה</h2>
+            <h2 data-i18n="selectPeriod">📅 בחירת תקופה לתצוגה</h2>
             <div class="form-row" style="margin-top: 10px;">
-                <select id="selectedMonth" aria-label="חודש לתצוגה" onchange="updateUI()"></select>
-                <select id="selectedYear" aria-label="שנה לתצוגה" onchange="updateUI()"></select>
+                <select id="selectedMonth" aria-label="חודש לתצוגה" data-i18n-aria="monthToShow" onchange="updateUI()"></select>
+                <select id="selectedYear" aria-label="שנה לתצוגה" data-i18n-aria="yearToShow" onchange="updateUI()"></select>
             </div>
         </div>
 
         <!-- יעד הוצאות חודשי -->
         <div class="card">
-            <h2>🎯 יעד הוצאות חודשי כולל</h2>
+            <h2 data-i18n="monthlyGoal">🎯 יעד הוצאות חודשי כולל</h2>
             <div class="form-group">
-                <label style="font-size: 0.9rem;">אחוז הוצאות מקסימלי מתוך ההכנסות (%):</label>
-                <input type="number" id="targetPercent" value="80" min="1" max="100" aria-label="אחוז הוצאות מקסימלי" onchange="saveCurrentUserData(); updateUI();">
+                <label style="font-size: 0.9rem;"><span data-i18n="maxExpensePercent">אחוז הוצאות מקסימלי מתוך ההכנסות (%):</span></label>
+                <input type="number" id="targetPercent" value="80" min="1" max="100" aria-label="אחוז הוצאות מקסימלי" data-i18n-aria="maxExpensePercentAria" onchange="saveCurrentUserData(); updateUI();">
             </div>
             <div class="progress-container">
                 <div id="progressBar" class="progress-bar"></div>
@@ -646,61 +665,61 @@
 
         <!-- הוספת תנועה -->
         <div class="card">
-            <h2>➕ הוספת תנועה חדשה</h2>
+            <h2 data-i18n="addTransaction">➕ הוספת תנועה חדשה</h2>
             <form id="financeForm" class="form-group">
-                <input type="text" id="desc" placeholder="תיאור (לדוגמה: משכורת, דלק, רמי לוי)" aria-label="תיאור התנועה" required>
+                <input type="text" id="desc" placeholder="תיאור (לדוגמה: משכורת, דלק, רמי לוי)" data-i18n-ph="descPh" aria-label="תיאור התנועה" data-i18n-aria="descAria" required>
 
                 <div class="form-row">
-                    <input type="number" id="amount" step="0.01" min="0.01" placeholder="סכום (בש״ח)" aria-label="סכום בשקלים" required>
-                    <select id="type" aria-label="סוג התנועה">
-                        <option value="expense">הוצאה 📉</option>
-                        <option value="income">הכנסה 📈</option>
+                    <input type="number" id="amount" step="0.01" min="0.01" placeholder="סכום (בש״ח)" data-i18n-ph="amountPh" aria-label="סכום בשקלים" data-i18n-aria="amountAria" required>
+                    <select id="type" aria-label="סוג התנועה" data-i18n-aria="typeAria">
+                        <option value="expense" data-i18n="expense">הוצאה 📉</option>
+                        <option value="income" data-i18n="income">הכנסה 📈</option>
                     </select>
                 </div>
 
                 <div class="form-row">
-                    <select id="category" aria-label="קטגוריה"></select>
-                    <select id="paymentMethod" aria-label="אמצעי תשלום">
-                        <option value="כרטיס אשראי">💳 כרטיס אשראי</option>
-                        <option value="מזומן">💵 מזומן</option>
-                        <option value="העברה בנקאית">🏦 העברה בנקאית</option>
-                        <option value="ביט / פייבוקס">📱 ביט / פייבוקס</option>
-                        <option value="צ׳ק">📝 צ׳ק</option>
+                    <select id="category" aria-label="קטגוריה" data-i18n-aria="categoryAria"></select>
+                    <select id="paymentMethod" aria-label="אמצעי תשלום" data-i18n-aria="paymentAria">
+                        <option value="כרטיס אשראי" data-i18n="payCard">💳 כרטיס אשראי</option>
+                        <option value="מזומן" data-i18n="payCash">💵 מזומן</option>
+                        <option value="העברה בנקאית" data-i18n="payTransfer">🏦 העברה בנקאית</option>
+                        <option value="ביט / פייבוקס" data-i18n="payBit">📱 ביט / פייבוקס</option>
+                        <option value="צ׳ק" data-i18n="payCheck">📝 צ׳ק</option>
                     </select>
                 </div>
 
                 <label class="checkbox-label">
-                    <input type="checkbox" id="isFixed" onchange="toggleFixedEndRow()"> 📌 לסמן כהוצאה/הכנסה קבועה חודשית
+                    <input type="checkbox" id="isFixed" onchange="toggleFixedEndRow()"> <span data-i18n="markFixed">📌 לסמן כהוצאה/הכנסה קבועה חודשית</span>
                 </label>
 
                 <div id="fixedEndRow" style="display: none;">
-                    <label for="fixedEnd" style="font-size: 0.85rem; color: var(--subtext-color);">עד חודש (אופציונלי, ריק = ללא סיום):</label>
-                    <input type="month" id="fixedEnd" aria-label="חודש סיום לתנועה קבועה">
+                    <label for="fixedEnd" style="font-size: 0.85rem; color: var(--subtext-color);"><span data-i18n="untilMonth">עד חודש (אופציונלי, ריק = ללא סיום):</span></label>
+                    <input type="month" id="fixedEnd" aria-label="חודש סיום לתנועה קבועה" data-i18n-aria="fixedEndAria">
                 </div>
 
-                <button type="submit" id="financeSubmitBtn" class="btn-primary">הוסף תנועה</button>
-                <button type="button" id="cancelEditBtn" class="btn-small" onclick="cancelEdit()" style="display: none;">בטל עריכה</button>
+                <button type="submit" id="financeSubmitBtn" class="btn-primary" data-i18n="addTxBtn">הוסף תנועה</button>
+                <button type="button" id="cancelEditBtn" class="btn-small" onclick="cancelEdit()" style="display: none;" data-i18n="cancelEdit">בטל עריכה</button>
             </form>
         </div>
 
         <!-- סיכום חודשי -->
         <div class="card">
-            <h2>📊 סיכום חודשי</h2>
+            <h2 data-i18n="monthlySummary">📊 סיכום חודשי</h2>
             <div class="summary-grid">
                 <div class="summary-item">
-                    הכנסות
+                    <span data-i18n="incomeLabel">הכנסות</span>
                     <span id="totalIncome" class="income-text">0 ₪</span>
                 </div>
                 <div class="summary-item">
-                    הוצאות
+                    <span data-i18n="expenseLabel">הוצאות</span>
                     <span id="totalExpense" class="expense-text">0 ₪</span>
                 </div>
                 <div class="summary-item" id="netBalanceBox">
-                    מאזן נטו
+                    <span data-i18n="netBalance">מאזן נטו</span>
                     <span id="netBalance">0 ₪</span>
                 </div>
                 <div class="summary-item" id="usedPercentBox">
-                    ניצול תקציב
+                    <span data-i18n="budgetUsed">ניצול תקציב</span>
                     <span id="usedPercent">0%</span>
                 </div>
             </div>
@@ -708,38 +727,38 @@
 
         <!-- דיאגרמת פאי קטגוריות -->
         <div class="card">
-            <h2>🥧 פילוח קטגוריות (דיאגרמת עוגה)</h2>
+            <h2 data-i18n="categoryBreakdown">🥧 פילוח קטגוריות (דיאגרמת עוגה)</h2>
             <div style="display: flex; justify-content: center; margin-bottom: 12px;">
-                <select id="chartTypeFilter" aria-label="סוג גרף" onchange="updateUI()" style="max-width: 220px;">
-                    <option value="expense">הוצאות לפי קטגוריה</option>
-                    <option value="income">הכנסות לפי קטגוריה</option>
+                <select id="chartTypeFilter" aria-label="סוג גרף" data-i18n-aria="chartTypeAria" onchange="updateUI()" style="max-width: 220px;">
+                    <option value="expense" data-i18n="expensesByCategory">הוצאות לפי קטגוריה</option>
+                    <option value="income" data-i18n="incomeByCategory">הכנסות לפי קטגוריה</option>
                 </select>
             </div>
             <div class="chart-container">
                 <canvas id="categoryPieChart"></canvas>
             </div>
-            <p style="text-align: center; font-size: 0.78rem; color: var(--subtext-color); margin-top: 10px;">💡 טיפ: ניתן ללחוץ על מקטע בעוגה כדי לצפות בכל התנועות באותה קטגוריה.</p>
+            <p style="text-align: center; font-size: 0.78rem; color: var(--subtext-color); margin-top: 10px;"><span data-i18n="chartTip">💡 טיפ: ניתן ללחוץ על מקטע בעוגה כדי לצפות בכל התנועות באותה קטגוריה.</span></p>
         </div>
 
         <!-- סינון וחיפוש -->
         <div class="card">
-            <h2>🔍 חיפוש וסינון תנועות</h2>
+            <h2 data-i18n="searchFilter">🔍 חיפוש וסינון תנועות</h2>
             <div class="form-row" style="margin-top: 10px;">
-                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." aria-label="חיפוש תנועות" oninput="updateUI()">
-                <select id="filterPaymentMethod" aria-label="סינון לפי אמצעי תשלום" onchange="updateUI()">
-                    <option value="ALL">כל אמצעי התשלום</option>
-                    <option value="כרטיס אשראי">💳 כרטיס אשראי</option>
-                    <option value="מזומן">💵 מזומן</option>
-                    <option value="העברה בנקאית">🏦 העברה בנקאית</option>
-                    <option value="ביט / פייבוקס">📱 ביט / פייבוקס</option>
-                    <option value="צ׳ק">📝 צ׳ק</option>
+                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." data-i18n-ph="searchPh" aria-label="חיפוש תנועות" data-i18n-aria="searchAria" oninput="updateUI()">
+                <select id="filterPaymentMethod" aria-label="סינון לפי אמצעי תשלום" data-i18n-aria="filterPaymentAria" onchange="updateUI()">
+                    <option value="ALL" data-i18n="allPaymentMethods">כל אמצעי התשלום</option>
+                    <option value="כרטיס אשראי" data-i18n="payCard">💳 כרטיס אשראי</option>
+                    <option value="מזומן" data-i18n="payCash">💵 מזומן</option>
+                    <option value="העברה בנקאית" data-i18n="payTransfer">🏦 העברה בנקאית</option>
+                    <option value="ביט / פייבוקס" data-i18n="payBit">📱 ביט / פייבוקס</option>
+                    <option value="צ׳ק" data-i18n="payCheck">📝 צ׳ק</option>
                 </select>
             </div>
         </div>
 
         <!-- תנועות לפי קטגוריה -->
         <div class="card">
-            <h2>📂 תנועות לפי קטגוריה</h2>
+            <h2 data-i18n="txByCategory">📂 תנועות לפי קטגוריה</h2>
             <div id="groupedList"></div>
         </div>
     </div>
@@ -747,22 +766,22 @@
     <!-- מודאל ניהול נושאים ותקציב יעד -->
     <div id="manageCatModal" class="modal">
         <div class="modal-content">
-            <h3 style="margin: 0;">⚙️ ניהול נושאים ותקציב יעד</h3>
+            <h3 style="margin: 0;" data-i18n="manageTopics">⚙️ ניהול נושאים ותקציב יעד</h3>
 
             <div>
-                <label style="font-size: 0.85rem; font-weight: bold;">הוסף נושא חדש:</label>
+                <label style="font-size: 0.85rem; font-weight: bold;"><span data-i18n="addNewTopic">הוסף נושא חדש:</span></label>
                 <div style="display: flex; gap: 8px; margin-top: 6px;">
-                    <input type="text" id="newCatName" placeholder="שם הנושא" aria-label="שם נושא חדש" style="flex: 1;">
-                    <button type="button" class="btn-primary" onclick="saveNewCategory()" style="width: auto; padding: 0 16px;">הוסף</button>
+                    <input type="text" id="newCatName" placeholder="שם הנושא" data-i18n-ph="topicNamePh" aria-label="שם נושא חדש" data-i18n-aria="topicNameAria" style="flex: 1;">
+                    <button type="button" class="btn-primary" onclick="saveNewCategory()" style="width: auto; padding: 0 16px;" data-i18n="add">הוסף</button>
                 </div>
             </div>
 
             <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 5px 0;">
 
-            <label style="font-size: 0.85rem; font-weight: bold;">תקציב מקסימלי לרשות לפי קטגוריה (בש״ח):</label>
+            <label style="font-size: 0.85rem; font-weight: bold;"><span data-i18n="maxBudgetPerCategory">תקציב מקסימלי לרשות לפי קטגוריה (בש״ח):</span></label>
             <div id="manageCatList"></div>
 
-            <button type="button" onclick="closeModal()" style="margin-top: 10px;">סגור ושמור</button>
+            <button type="button" onclick="closeModal()" style="margin-top: 10px;" data-i18n="closeAndSave">סגור ושמור</button>
         </div>
     </div>
 
@@ -771,7 +790,7 @@
         <div class="modal-content">
             <h3 id="modalCategoryTitle" style="margin: 0; border-bottom: 2px solid var(--border-color); padding-bottom: 8px;"></h3>
             <div id="modalCategoryContent" style="max-height: 50vh; overflow-y: auto;"></div>
-            <button type="button" onclick="closeCategoryDetailModal()" style="margin-top: 10px;">סגור</button>
+            <button type="button" onclick="closeCategoryDetailModal()" style="margin-top: 10px;" data-i18n="close">סגור</button>
         </div>
     </div>
 
@@ -808,7 +827,7 @@
                             memoryStore[key] = String(value);
                             if (!storageWarned) {
                                 storageWarned = true;
-                                alert('⚠️ שמירת הנתונים במכשיר נכשלה (ייתכן שהאחסון מלא). הנתונים יישמרו רק עד סגירת האפליקציה — מומלץ לייצא גיבוי עכשיו.');
+                                alert(t('saveFailed'));
                             }
                             return;
                         }
@@ -826,11 +845,222 @@
             });
         }
 
+        // --- i18n: עברית / English / 日本語 ---
+        const I18N = {
+            he: {
+                pageTitle: 'מנהל תקציב ויעדים חכם', appTitle: '💰 מנהל תקציב ויעדים',
+                loginTitle: '🔑 התחברות למערכת', signupTitle: '📝 הרשמה למערכת', login: 'התחבר', signupAndLogin: 'הירשם והתחבר',
+                noAccount: 'אין לך חשבון? הרשמה', haveAccount: 'כבר יש לך חשבון? התחבר', forgotPassword: 'שכחת סיסמה?',
+                incognito: 'ℹ️ גלישה בסתר פעילה: הנתונים יישמרו רק לסשן הנוכחי.',
+                fullNamePh: 'שם מלא (בעברית או אנגלית)', fullName: 'שם מלא', emailPh: 'כתובת אימייל',
+                passwordPh: 'סיסמה (לפחות 6 תווים)', password: 'סיסמה', togglePassword: 'הצג/הסתר סיסמה',
+                rememberMe: 'זכור אותי במכשיר הזה', importFromDevice: 'עובר ממכשיר אחר? ייבא את הנתונים שייצאת ממנו:', importData: '📥 ייבוא נתונים',
+                resetTitle: '🔄 שחזור ואיפוס סיסמה', resetHint: 'הזן את האימייל של החשבון שלך כדי לאפס את הסיסמה מיד.',
+                newPasswordPh: 'סיסמה חדשה (לפחות 6 תווים)', newPassword: 'סיסמה חדשה', updatePassword: 'עדכן סיסמה חדשה', backToLogin: '⬅️ חזרה למסך התחברות',
+                nightMode: '🌙 מצב לילה', dayMode: '☀️ מצב יום', manageCategories: '⚙️ ניהול קטגוריות', exportData: '📤 ייצוא נתונים',
+                addTransactions: '📥 הוספת תנועות', logout: 'התנתק 🚪',
+                backupBanner: '💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.',
+                exportBackupNow: '📤 ייצוא גיבוי עכשיו', closeBackupReminder: 'סגור תזכורת גיבוי',
+                selectPeriod: '📅 בחירת תקופה לתצוגה', monthToShow: 'חודש לתצוגה', yearToShow: 'שנה לתצוגה',
+                monthlyGoal: '🎯 יעד הוצאות חודשי כולל', maxExpensePercent: 'אחוז הוצאות מקסימלי מתוך ההכנסות (%):', maxExpensePercentAria: 'אחוז הוצאות מקסימלי',
+                addTransaction: '➕ הוספת תנועה חדשה', descPh: 'תיאור (לדוגמה: משכורת, דלק, רמי לוי)', descAria: 'תיאור התנועה',
+                amountPh: 'סכום (בש״ח)', amountAria: 'סכום בשקלים', typeAria: 'סוג התנועה', expense: 'הוצאה 📉', income: 'הכנסה 📈',
+                categoryAria: 'קטגוריה', paymentAria: 'אמצעי תשלום',
+                payCard: '💳 כרטיס אשראי', payCash: '💵 מזומן', payTransfer: '🏦 העברה בנקאית', payBit: '📱 ביט / פייבוקס', payCheck: '📝 צ׳ק',
+                markFixed: '📌 לסמן כהוצאה/הכנסה קבועה חודשית', untilMonth: 'עד חודש (אופציונלי, ריק = ללא סיום):', fixedEndAria: 'חודש סיום לתנועה קבועה',
+                addTxBtn: 'הוסף תנועה', saveChanges: 'שמור שינויים', cancelEdit: 'בטל עריכה',
+                monthlySummary: '📊 סיכום חודשי', incomeLabel: 'הכנסות', expenseLabel: 'הוצאות', netBalance: 'מאזן נטו', budgetUsed: 'ניצול תקציב',
+                categoryBreakdown: '🥧 פילוח קטגוריות (דיאגרמת עוגה)', chartTypeAria: 'סוג גרף',
+                expensesByCategory: 'הוצאות לפי קטגוריה', incomeByCategory: 'הכנסות לפי קטגוריה',
+                chartTip: '💡 טיפ: ניתן ללחוץ על מקטע בעוגה כדי לצפות בכל התנועות באותה קטגוריה.',
+                searchFilter: '🔍 חיפוש וסינון תנועות', searchPh: 'חפש לפי תיאור...', searchAria: 'חיפוש תנועות',
+                filterPaymentAria: 'סינון לפי אמצעי תשלום', allPaymentMethods: 'כל אמצעי התשלום', txByCategory: '📂 תנועות לפי קטגוריה',
+                manageTopics: '⚙️ ניהול נושאים ותקציב יעד', addNewTopic: 'הוסף נושא חדש:', topicNamePh: 'שם הנושא', topicNameAria: 'שם נושא חדש',
+                add: 'הוסף', maxBudgetPerCategory: 'תקציב מקסימלי לרשות לפי קטגוריה (בש״ח):', closeAndSave: 'סגור ושמור', close: 'סגור',
+                greeting: 'היי, {name}', fixedBadge: 'קבוע', editTx: 'ערוך תנועה', deleteTx: 'מחק תנועה', categoryColor: 'צבע קטגוריה',
+                budgetTargetLine: 'תקציב יעד: {budget} ₪ | ניצול: {used} ₪ ({percent}%)',
+                noTxPeriod: 'אין תנועות להצגה בתקופה זו.', noTxCategory: 'אין תנועות בקטגוריה זו.', noChartData: 'אין נתונים להצגה',
+                categoryDetailTitle: 'פירוט תנועות: {category}',
+                overGoal: '⚠️ חרגת מיעד ההוצאות החודשי ב-{percent}%!', withinGoal: '✅ תקין: מנוצל {used}% מתוך יעד של {target}%.',
+                deleteFixedConfirm: 'למחוק את התנועה הקבועה "{desc}"? היא תימחק מכל החודשים.', deleteConfirm: 'למחוק את התנועה "{desc}"?',
+                saveFailed: '⚠️ שמירת הנתונים במכשיר נכשלה (ייתכן שהאחסון מלא). הנתונים יישמרו רק עד סגירת האפליקציה — מומלץ לייצא גיבוי עכשיו.',
+                corruptData: '⚠️ הנתונים השמורים במכשיר פגומים ולא ניתן לקרוא אותם. נשמר עותק גיבוי של הנתונים הפגומים, והאפליקציה תתחיל ממצב ריק. אם יש לך קובץ גיבוי מיוצא — ייבא אותו ממסך ההתחברות.',
+                passwordTooShort: 'הסיסמה חייבת להכיל לפחות 6 תווים!', newPasswordTooShort: 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים!',
+                emailNotFound: 'כתובת האימייל הזו אינה קיימת במערכת.', passwordUpdated: 'הסיסמה עודכנה בהצלחה! מעביר אותך להתחברות...',
+                enterFullName: 'נא להזין שם מלא', userExists: 'משתמש עם אימייל זה כבר קיים במערכת!',
+                wrongCredentials: 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)',
+                noPasswordSet: 'לחשבון זה עדיין לא נקבעה סיסמה במכשיר הזה. לחץ "שכחת סיסמה?" כדי לקבוע סיסמה.',
+                enterDescAmount: 'נא להזין תיאור וסכום גדול מאפס.', invalidEndMonth: 'חודש הסיום אינו תקין.',
+                endBeforeStart: 'חודש הסיום חייב להיות בחודש ההתחלה או אחריו.',
+                maxBudgetPh: 'הזן תקציב מקסימלי', maxBudgetAria: 'תקציב מקסימלי לקטגוריה',
+                txFileNotBackup: 'זה קובץ תנועות, לא גיבוי מלא. הירשם או התחבר קודם, ואז לחץ ״הוספת תנועות״ בתוך האפליקציה.',
+                importClashConfirm: 'החשבון {emails} כבר קיים במכשיר הזה. להחליף אותו בנתונים המיובאים?', importCancelled: 'הייבוא בוטל.',
+                importSuccessSetPassword: '✅ הנתונים יובאו בהצלחה! לחץ "שכחת סיסמה?" כדי לקבוע סיסמה לחשבון במכשיר הזה, ואז התחבר.',
+                importSuccess: '✅ הנתונים יובאו בהצלחה! עכשיו התחבר עם האימייל והסיסמה שלך.',
+                invalidBackupFile: '❌ הקובץ לא תקין. ודא שזה קובץ הגיבוי שייצאת מהאתר.',
+                txAdded: '✅ נוספו {added} תנועות לחשבון שלך.', txSkipped: ' דולגו {skipped} (כפולות או לא תקינות).',
+                invalidTxFile: '❌ הקובץ לא תקין או שאין בו תנועות.',
+                months: ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+            },
+            en: {
+                pageTitle: 'Smart Budget & Goals Manager', appTitle: '💰 Budget & Goals Manager',
+                loginTitle: '🔑 Log in', signupTitle: '📝 Sign up', login: 'Log in', signupAndLogin: 'Sign up & log in',
+                noAccount: "No account? Sign up", haveAccount: 'Already have an account? Log in', forgotPassword: 'Forgot password?',
+                incognito: 'ℹ️ Private browsing is on: data will only be kept for this session.',
+                fullNamePh: 'Full name', fullName: 'Full name', emailPh: 'Email address',
+                passwordPh: 'Password (at least 6 characters)', password: 'Password', togglePassword: 'Show/hide password',
+                rememberMe: 'Remember me on this device', importFromDevice: 'Moving from another device? Import the data you exported from it:', importData: '📥 Import data',
+                resetTitle: '🔄 Password recovery', resetHint: 'Enter your account email to reset your password right away.',
+                newPasswordPh: 'New password (at least 6 characters)', newPassword: 'New password', updatePassword: 'Update password', backToLogin: '⬅️ Back to login',
+                nightMode: '🌙 Night mode', dayMode: '☀️ Day mode', manageCategories: '⚙️ Categories', exportData: '📤 Export data',
+                addTransactions: '📥 Add transactions', logout: 'Log out 🚪',
+                backupBanner: "💾 You haven't backed up recently. Your data is only on this device — exporting a backup is recommended.",
+                exportBackupNow: '📤 Export backup now', closeBackupReminder: 'Close backup reminder',
+                selectPeriod: '📅 Select period', monthToShow: 'Month to show', yearToShow: 'Year to show',
+                monthlyGoal: '🎯 Monthly spending goal', maxExpensePercent: 'Maximum expenses as % of income:', maxExpensePercentAria: 'Maximum expense percent',
+                addTransaction: '➕ Add a transaction', descPh: 'Description (e.g. salary, fuel, supermarket)', descAria: 'Transaction description',
+                amountPh: 'Amount (₪)', amountAria: 'Amount in shekels', typeAria: 'Transaction type', expense: 'Expense 📉', income: 'Income 📈',
+                categoryAria: 'Category', paymentAria: 'Payment method',
+                payCard: '💳 Credit card', payCash: '💵 Cash', payTransfer: '🏦 Bank transfer', payBit: '📱 Bit / PayBox', payCheck: '📝 Check',
+                markFixed: '📌 Mark as a fixed monthly expense/income', untilMonth: 'Until month (optional, empty = no end):', fixedEndAria: 'End month for fixed transaction',
+                addTxBtn: 'Add transaction', saveChanges: 'Save changes', cancelEdit: 'Cancel editing',
+                monthlySummary: '📊 Monthly summary', incomeLabel: 'Income', expenseLabel: 'Expenses', netBalance: 'Net balance', budgetUsed: 'Budget used',
+                categoryBreakdown: '🥧 Category breakdown (pie chart)', chartTypeAria: 'Chart type',
+                expensesByCategory: 'Expenses by category', incomeByCategory: 'Income by category',
+                chartTip: '💡 Tip: tap a pie slice to see all transactions in that category.',
+                searchFilter: '🔍 Search & filter', searchPh: 'Search by description...', searchAria: 'Search transactions',
+                filterPaymentAria: 'Filter by payment method', allPaymentMethods: 'All payment methods', txByCategory: '📂 Transactions by category',
+                manageTopics: '⚙️ Topics & budget goals', addNewTopic: 'Add a new topic:', topicNamePh: 'Topic name', topicNameAria: 'New topic name',
+                add: 'Add', maxBudgetPerCategory: 'Maximum budget per category (₪):', closeAndSave: 'Close & save', close: 'Close',
+                greeting: 'Hi, {name}', fixedBadge: 'Fixed', editTx: 'Edit transaction', deleteTx: 'Delete transaction', categoryColor: 'Category color',
+                budgetTargetLine: 'Budget goal: {budget} ₪ | Used: {used} ₪ ({percent}%)',
+                noTxPeriod: 'No transactions to show for this period.', noTxCategory: 'No transactions in this category.', noChartData: 'No data to show',
+                categoryDetailTitle: 'Transactions: {category}',
+                overGoal: '⚠️ You exceeded your monthly spending goal by {percent}%!', withinGoal: '✅ OK: using {used}% of a {target}% goal.',
+                deleteFixedConfirm: 'Delete the fixed transaction "{desc}"? It will be removed from all months.', deleteConfirm: 'Delete the transaction "{desc}"?',
+                saveFailed: '⚠️ Saving data on this device failed (storage may be full). Data will only be kept until the app closes — export a backup now.',
+                corruptData: '⚠️ The saved data on this device is corrupted and cannot be read. A backup copy of the corrupted data was kept, and the app will start empty. If you have an exported backup file, import it from the login screen.',
+                passwordTooShort: 'Password must be at least 6 characters!', newPasswordTooShort: 'New password must be at least 6 characters!',
+                emailNotFound: 'This email address does not exist in the system.', passwordUpdated: 'Password updated successfully! Taking you to login...',
+                enterFullName: 'Please enter your full name', userExists: 'A user with this email already exists!',
+                wrongCredentials: 'Incorrect login details (wrong email or password)',
+                noPasswordSet: 'No password has been set for this account on this device yet. Tap "Forgot password?" to set one.',
+                enterDescAmount: 'Please enter a description and an amount greater than zero.', invalidEndMonth: 'The end month is invalid.',
+                endBeforeStart: 'The end month must be the start month or later.',
+                maxBudgetPh: 'Enter maximum budget', maxBudgetAria: 'Maximum budget for category',
+                txFileNotBackup: 'This is a transactions file, not a full backup. Sign up or log in first, then tap "Add transactions" inside the app.',
+                importClashConfirm: 'The account {emails} already exists on this device. Replace it with the imported data?', importCancelled: 'Import cancelled.',
+                importSuccessSetPassword: '✅ Data imported successfully! Tap "Forgot password?" to set a password for the account on this device, then log in.',
+                importSuccess: '✅ Data imported successfully! Now log in with your email and password.',
+                invalidBackupFile: '❌ Invalid file. Make sure it is the backup file you exported from the site.',
+                txAdded: '✅ Added {added} transactions to your account.', txSkipped: ' Skipped {skipped} (duplicates or invalid).',
+                invalidTxFile: '❌ Invalid file or it contains no transactions.',
+                months: ['January','February','March','April','May','June','July','August','September','October','November','December']
+            },
+            ja: {
+                pageTitle: 'スマート家計・目標マネージャー', appTitle: '💰 家計・目標マネージャー',
+                loginTitle: '🔑 ログイン', signupTitle: '📝 新規登録', login: 'ログイン', signupAndLogin: '登録してログイン',
+                noAccount: 'アカウントがありませんか？登録', haveAccount: 'すでにアカウントをお持ちですか？ログイン', forgotPassword: 'パスワードをお忘れですか？',
+                incognito: 'ℹ️ プライベートブラウズ中です：データはこのセッションのみ保持されます。',
+                fullNamePh: '氏名', fullName: '氏名', emailPh: 'メールアドレス',
+                passwordPh: 'パスワード（6文字以上）', password: 'パスワード', togglePassword: 'パスワードの表示/非表示',
+                rememberMe: 'この端末でログインを保持', importFromDevice: '別の端末から移行しますか？エクスポートしたデータをインポート：', importData: '📥 データをインポート',
+                resetTitle: '🔄 パスワードの再設定', resetHint: 'アカウントのメールアドレスを入力すると、すぐにパスワードを再設定できます。',
+                newPasswordPh: '新しいパスワード（6文字以上）', newPassword: '新しいパスワード', updatePassword: 'パスワードを更新', backToLogin: '⬅️ ログインに戻る',
+                nightMode: '🌙 ナイトモード', dayMode: '☀️ デイモード', manageCategories: '⚙️ カテゴリ管理', exportData: '📤 データをエクスポート',
+                addTransactions: '📥 取引を追加', logout: 'ログアウト 🚪',
+                backupBanner: '💾 最近バックアップしていません。データはこの端末にのみ保存されています — バックアップのエクスポートをおすすめします。',
+                exportBackupNow: '📤 今すぐバックアップ', closeBackupReminder: 'バックアップ通知を閉じる',
+                selectPeriod: '📅 表示期間を選択', monthToShow: '表示する月', yearToShow: '表示する年',
+                monthlyGoal: '🎯 月間支出目標', maxExpensePercent: '収入に対する支出の上限（%）：', maxExpensePercentAria: '支出上限パーセント',
+                addTransaction: '➕ 新しい取引を追加', descPh: '説明（例：給料、ガソリン、スーパー）', descAria: '取引の説明',
+                amountPh: '金額（₪）', amountAria: '金額（シェケル）', typeAria: '取引の種類', expense: '支出 📉', income: '収入 📈',
+                categoryAria: 'カテゴリ', paymentAria: '支払い方法',
+                payCard: '💳 クレジットカード', payCash: '💵 現金', payTransfer: '🏦 銀行振込', payBit: '📱 Bit / PayBox', payCheck: '📝 小切手',
+                markFixed: '📌 毎月の固定支出/収入として記録', untilMonth: '終了月（任意、空欄＝終了なし）：', fixedEndAria: '固定取引の終了月',
+                addTxBtn: '取引を追加', saveChanges: '変更を保存', cancelEdit: '編集をキャンセル',
+                monthlySummary: '📊 月次サマリー', incomeLabel: '収入', expenseLabel: '支出', netBalance: '純残高', budgetUsed: '予算使用率',
+                categoryBreakdown: '🥧 カテゴリ別内訳（円グラフ）', chartTypeAria: 'グラフの種類',
+                expensesByCategory: 'カテゴリ別支出', incomeByCategory: 'カテゴリ別収入',
+                chartTip: '💡 ヒント：円グラフの部分をタップすると、そのカテゴリの全取引が見られます。',
+                searchFilter: '🔍 検索とフィルター', searchPh: '説明で検索...', searchAria: '取引を検索',
+                filterPaymentAria: '支払い方法でフィルター', allPaymentMethods: 'すべての支払い方法', txByCategory: '📂 カテゴリ別取引',
+                manageTopics: '⚙️ トピックと予算目標の管理', addNewTopic: '新しいトピックを追加：', topicNamePh: 'トピック名', topicNameAria: '新しいトピック名',
+                add: '追加', maxBudgetPerCategory: 'カテゴリごとの予算上限（₪）：', closeAndSave: '閉じて保存', close: '閉じる',
+                greeting: 'こんにちは、{name}', fixedBadge: '固定', editTx: '取引を編集', deleteTx: '取引を削除', categoryColor: 'カテゴリの色',
+                budgetTargetLine: '予算目標：{budget} ₪ | 使用：{used} ₪（{percent}%）',
+                noTxPeriod: 'この期間に表示する取引はありません。', noTxCategory: 'このカテゴリに取引はありません。', noChartData: '表示するデータがありません',
+                categoryDetailTitle: '取引の詳細：{category}',
+                overGoal: '⚠️ 月間支出目標を{percent}%超過しました！', withinGoal: '✅ 正常：目標{target}%のうち{used}%を使用中。',
+                deleteFixedConfirm: '固定取引「{desc}」を削除しますか？すべての月から削除されます。', deleteConfirm: '取引「{desc}」を削除しますか？',
+                saveFailed: '⚠️ この端末へのデータ保存に失敗しました（容量不足の可能性があります）。データはアプリを閉じるまでしか保持されません — 今すぐバックアップをエクスポートしてください。',
+                corruptData: '⚠️ この端末に保存されたデータが破損していて読み取れません。破損データのコピーを保存し、アプリは空の状態で開始します。エクスポートしたバックアップファイルがあれば、ログイン画面からインポートしてください。',
+                passwordTooShort: 'パスワードは6文字以上にしてください！', newPasswordTooShort: '新しいパスワードは6文字以上にしてください！',
+                emailNotFound: 'このメールアドレスはシステムに存在しません。', passwordUpdated: 'パスワードを更新しました！ログイン画面へ移動します...',
+                enterFullName: '氏名を入力してください', userExists: 'このメールアドレスのユーザーはすでに存在します！',
+                wrongCredentials: 'ログイン情報が正しくありません（メールアドレスまたはパスワードが違います）',
+                noPasswordSet: 'この端末ではこのアカウントのパスワードがまだ設定されていません。「パスワードをお忘れですか？」をタップして設定してください。',
+                enterDescAmount: '説明と0より大きい金額を入力してください。', invalidEndMonth: '終了月が無効です。',
+                endBeforeStart: '終了月は開始月以降にしてください。',
+                maxBudgetPh: '予算上限を入力', maxBudgetAria: 'カテゴリの予算上限',
+                txFileNotBackup: 'これは取引ファイルで、完全なバックアップではありません。まず登録またはログインして、アプリ内の「取引を追加」をタップしてください。',
+                importClashConfirm: 'アカウント {emails} はこの端末にすでに存在します。インポートしたデータで置き換えますか？', importCancelled: 'インポートをキャンセルしました。',
+                importSuccessSetPassword: '✅ データをインポートしました！「パスワードをお忘れですか？」をタップしてこの端末でパスワードを設定し、ログインしてください。',
+                importSuccess: '✅ データをインポートしました！メールアドレスとパスワードでログインしてください。',
+                invalidBackupFile: '❌ 無効なファイルです。サイトからエクスポートしたバックアップファイルか確認してください。',
+                txAdded: '✅ {added}件の取引をアカウントに追加しました。', txSkipped: ' {skipped}件をスキップしました（重複または無効）。',
+                invalidTxFile: '❌ 無効なファイルか、取引が含まれていません。',
+                months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
+            }
+        };
+        let currentLang = ['he','en','ja'].includes(safeStorage.getItem('app_language')) ? safeStorage.getItem('app_language') : 'he';
+        const LANG_LOCALES = { he: 'he-IL', en: 'en-US', ja: 'ja-JP' };
+        function t(key, vars) {
+            let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.he[key] || key;
+            if (vars) Object.keys(vars).forEach(k => { str = str.split('{' + k + '}').join(vars[k]); });
+            return str;
+        }
+        const PAYMENT_LABEL_KEYS = { 'כרטיס אשראי': 'payCard', 'מזומן': 'payCash', 'העברה בנקאית': 'payTransfer', 'ביט / פייבוקס': 'payBit', 'צ׳ק': 'payCheck' };
+        function paymentLabel(stored) {
+            const key = PAYMENT_LABEL_KEYS[stored];
+            return key ? t(key) : stored;
+        }
+        function applyLanguage(lang) {
+            if (!I18N[lang]) lang = 'he';
+            currentLang = lang;
+            safeStorage.setItem('app_language', lang);
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+            document.title = t('pageTitle');
+            document.querySelectorAll('.lang-select').forEach(sel => { sel.value = lang; });
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
+            // כותרות שתלויות במצב נוכחי
+            if (typeof isSignUpMode !== 'undefined') {
+                authTitle.textContent = isSignUpMode ? t('signupTitle') : t('loginTitle');
+                authSubmitBtn.textContent = isSignUpMode ? t('signupAndLogin') : t('login');
+                authToggleLink.textContent = isSignUpMode ? t('haveAccount') : t('noAccount');
+            }
+            applyTheme(document.body.getAttribute('data-theme') === 'dark' || document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+            const submitBtn = document.getElementById('financeSubmitBtn');
+            if (submitBtn && typeof editingId !== 'undefined' && editingId) submitBtn.textContent = t('saveChanges');
+            if (currentUser) {
+                userGreeting.textContent = t('greeting', { name: currentUser.fullName });
+                const selMonth = selectedMonthEl.value, selYear = selectedYearEl.value;
+                initDateSelectors();
+                if (selMonth !== '') selectedMonthEl.value = selMonth;
+                if (selYear !== '') selectedYearEl.value = selYear;
+                renderManageCatList();
+                updateUI();
+            }
+        }
+
         let currentUser = null;
         let isSignUpMode = false;
         let pieChartInstance = null;
 
-        const monthsList = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
         const defaultCategoriesList = [
             "כללי 📦", "משכורת והכנסות 💵", "רכב 🚗", "אוכל וסופר 🛒",
             "פנאי, חוגים וספורט 🥋", "חשבונות ודיור 🏠", "השקעות וחיסכון 📈"
@@ -907,7 +1137,7 @@
             return encodeURIComponent(String(value == null ? '' : value)).replace(/'/g, '%27');
         }
         function formatMoney(n) {
-            return (Number(n) || 0).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return (Number(n) || 0).toLocaleString(LANG_LOCALES[currentLang] || 'he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
         function clampTargetPercent(v) {
             const n = parseFloat(v);
@@ -961,17 +1191,17 @@
             isSignUpMode = !isSignUpMode;
             authError.textContent = '';
             if (isSignUpMode) {
-                authTitle.textContent = '📝 הרשמה למערכת';
+                authTitle.textContent = t('signupTitle');
                 authFullName.style.display = 'block';
                 authFullName.required = true;
-                authSubmitBtn.textContent = 'הירשם והתחבר';
-                authToggleLink.textContent = 'כבר יש לך חשבון? התחבר';
+                authSubmitBtn.textContent = t('signupAndLogin');
+                authToggleLink.textContent = t('haveAccount');
             } else {
-                authTitle.textContent = '🔑 התחברות למערכת';
+                authTitle.textContent = t('loginTitle');
                 authFullName.style.display = 'none';
                 authFullName.required = false;
-                authSubmitBtn.textContent = 'התחבר';
-                authToggleLink.textContent = 'אין לך חשבון? הרשמה';
+                authSubmitBtn.textContent = t('login');
+                authToggleLink.textContent = t('noAccount');
             }
         }
 
@@ -1007,7 +1237,7 @@
                 } catch (ignored) {}
                 if (!corruptWarned) {
                     corruptWarned = true;
-                    alert('⚠️ הנתונים השמורים במכשיר פגומים ולא ניתן לקרוא אותם. נשמר עותק גיבוי של הנתונים הפגומים, והאפליקציה תתחיל ממצב ריק. אם יש לך קובץ גיבוי מיוצא — ייבא אותו ממסך ההתחברות.');
+                    alert(t('corruptData'));
                 }
                 return {};
             }
@@ -1021,20 +1251,20 @@
             const newPass = newResetPassword.value;
 
             if (newPass.length < 6) {
-                forgotError.textContent = 'הסיסמה החדשה חייבת להכיל לפחות 6 תווים!';
+                forgotError.textContent = t('newPasswordTooShort');
                 return;
             }
 
             let usersDB = getUsersDB();
             if (!usersDB[email]) {
-                forgotError.textContent = 'כתובת האימייל הזו אינה קיימת במערכת.';
+                forgotError.textContent = t('emailNotFound');
                 return;
             }
 
             usersDB[email].passwordHash = await hashPassword(email, newPass);
             delete usersDB[email].password;
             safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
-            forgotSuccess.textContent = 'הסיסמה עודכנה בהצלחה! מעביר אותך להתחברות...';
+            forgotSuccess.textContent = t('passwordUpdated');
             setTimeout(() => { showLoginSection(); authEmail.value = email; }, 2000);
         });
 
@@ -1045,15 +1275,15 @@
             const password = authPassword.value;
 
             if (password.length < 6) {
-                authError.textContent = 'הסיסמה חייבת להכיל לפחות 6 תווים!';
+                authError.textContent = t('passwordTooShort');
                 return;
             }
 
             let usersDB = getUsersDB();
             if (isSignUpMode) {
                 const fullName = authFullName.value.trim();
-                if (!fullName) { authError.textContent = 'נא להזין שם מלא'; return; }
-                if (usersDB[email]) { authError.textContent = 'משתמש עם אימייל זה כבר קיים במערכת!'; return; }
+                if (!fullName) { authError.textContent = t('enterFullName'); return; }
+                if (usersDB[email]) { authError.textContent = t('userExists'); return; }
 
                 usersDB[email] = {
                     email, passwordHash: await hashPassword(email, password), fullName,
@@ -1068,22 +1298,22 @@
             } else {
                 const user = usersDB[email];
                 if (!user) {
-                    authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
+                    authError.textContent = t('wrongCredentials');
                     return;
                 }
                 if (!user.passwordHash && !user.password) {
-                    authError.textContent = 'לחשבון זה עדיין לא נקבעה סיסמה במכשיר הזה. לחץ "שכחת סיסמה?" כדי לקבוע סיסמה.';
+                    authError.textContent = t('noPasswordSet');
                     return;
                 }
                 if (user.passwordHash) {
                     if (user.passwordHash !== await hashPassword(email, password)) {
-                        authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
+                        authError.textContent = t('wrongCredentials');
                         return;
                     }
                 } else {
                     // סיסמה ישנה בטקסט גלוי: משווים פעם אחת וממירים לגיבוב
                     if (user.password !== password) {
-                        authError.textContent = 'פרטי התחברות שגויים (אימייל או סיסמה לא נכונים)';
+                        authError.textContent = t('wrongCredentials');
                         return;
                     }
                     user.passwordHash = await hashPassword(email, password);
@@ -1104,7 +1334,7 @@
             }
             authSection.style.display = 'none';
             appSection.style.display = 'block';
-            userGreeting.textContent = `היי, ${userData.fullName}`;
+            userGreeting.textContent = t('greeting', { name: userData.fullName });
             loadUserData(userData);
             initDateSelectors();
             renderCategoriesSelect();
@@ -1198,7 +1428,7 @@
             const desc = descInput.value.trim();
             const amount = parseFloat(amountInput.value);
             if (!desc || !(amount > 0)) {
-                alert('נא להזין תיאור וסכום גדול מאפס.');
+                alert(t('enterDescAmount'));
                 return;
             }
             const type = typeInput.value;
@@ -1216,11 +1446,11 @@
                     endYear = parseInt(parts[0], 10);
                     endMonth = parseInt(parts[1], 10) - 1;
                     if (!(endMonth >= 0 && endMonth <= 11) || !(endYear >= 2000 && endYear <= 2100)) {
-                        alert('חודש הסיום אינו תקין.');
+                        alert(t('invalidEndMonth'));
                         return;
                     }
                     if (endYear * 12 + endMonth < selectedYear * 12 + selectedMonth) {
-                        alert('חודש הסיום חייב להיות בחודש ההתחלה או אחריו.');
+                        alert(t('endBeforeStart'));
                         return;
                     }
                 }
@@ -1274,7 +1504,7 @@
             // שמירת חודש/שנה מקוריים של התנועה אלא אם המשתמש ישנה את הבורר
             if ([...selectedMonthEl.options].some(o => parseInt(o.value) === tx.month)) selectedMonthEl.value = tx.month;
             if ([...selectedYearEl.options].some(o => parseInt(o.value) === tx.year)) selectedYearEl.value = tx.year;
-            document.getElementById('financeSubmitBtn').textContent = 'שמור שינויים';
+            document.getElementById('financeSubmitBtn').textContent = t('saveChanges');
             document.getElementById('cancelEditBtn').style.display = 'block';
             financeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
             descInput.focus();
@@ -1284,7 +1514,7 @@
             editingId = null;
             manualCategoryChoice = false;
             const btn = document.getElementById('financeSubmitBtn');
-            if (btn) btn.textContent = 'הוסף תנועה';
+            if (btn) btn.textContent = t('addTxBtn');
             const cancelBtn = document.getElementById('cancelEditBtn');
             if (cancelBtn) cancelBtn.style.display = 'none';
             if (descInput) descInput.value = '';
@@ -1301,7 +1531,7 @@
             const currentYear = now.getFullYear();
 
             selectedMonthEl.innerHTML = '';
-            monthsList.forEach((m, idx) => {
+            t('months').forEach((m, idx) => {
                 const opt = document.createElement('option');
                 opt.value = idx;
                 opt.textContent = m;
@@ -1365,11 +1595,11 @@
             progressBar.style.width = `${Math.min(usedPercent, 100)}%`;
             if (usedPercent > targetPercent) {
                 progressBar.style.backgroundColor = 'var(--danger)';
-                targetStatus.textContent = `⚠️ חרגת מיעד ההוצאות החודשי ב-${(usedPercent - targetPercent).toFixed(1)}%!`;
+                targetStatus.textContent = t('overGoal', { percent: (usedPercent - targetPercent).toFixed(1) });
                 targetStatus.style.color = 'var(--danger)';
             } else {
                 progressBar.style.backgroundColor = 'var(--primary)';
-                targetStatus.textContent = `✅ תקין: מנוצל ${usedPercent.toFixed(1)}% מתוך יעד של ${targetPercent}%.`;
+                targetStatus.textContent = t('withinGoal', { used: usedPercent.toFixed(1), target: targetPercent });
                 targetStatus.style.color = 'var(--subtext-color)';
             }
 
@@ -1393,7 +1623,7 @@
                 if (catBudget > 0) {
                     const isOver = catExpense > catBudget;
                     budgetInfoHtml = `<div class="category-budget-info" style="${isOver ? 'color: var(--danger); font-weight: bold;' : ''}">
-                        תקציב יעד: ${formatMoney(catBudget)} ₪ | ניצול: ${formatMoney(catExpense)} ₪ (${((catExpense / catBudget) * 100).toFixed(0)}%)
+                        ${t('budgetTargetLine', { budget: formatMoney(catBudget), used: formatMoney(catExpense), percent: ((catExpense / catBudget) * 100).toFixed(0) })}
                     </div>`;
                 }
 
@@ -1405,17 +1635,17 @@
                         <li>
                             <div class="item-details">
                                 <div>
-                                    ${item.isFixed ? '<span class="fixed-badge">קבוע</span>' : ''}
+                                    ${item.isFixed ? '<span class="fixed-badge">' + t('fixedBadge') + '</span>' : ''}
                                     <strong>${escapeHtml(item.desc)}</strong>
                                 </div>
-                                <span class="item-subtext">${escapeHtml(item.paymentMethod)}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
+                                <span class="item-subtext">${escapeHtml(paymentLabel(item.paymentMethod))}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
                                     ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
-                                <button class="delete-btn" aria-label="ערוך תנועה" onclick="startEdit(decodeURIComponent('${jsArg(item.id)}'))">✏️</button>
-                                <button class="delete-btn" aria-label="מחק תנועה" onclick="deleteTransaction(decodeURIComponent('${jsArg(item.id)}'))">🗑️</button>
+                                <button class="delete-btn" aria-label="${t('editTx')}" onclick="startEdit(decodeURIComponent('${jsArg(item.id)}'))">✏️</button>
+                                <button class="delete-btn" aria-label="${t('deleteTx')}" onclick="deleteTransaction(decodeURIComponent('${jsArg(item.id)}'))">🗑️</button>
                             </div>
                         </li>
                     `;
@@ -1427,7 +1657,7 @@
                     <div class="category-header">
                         <span>${escapeHtml(cat)}</span>
                         <div class="category-actions">
-                            <input type="color" class="color-picker-input" aria-label="צבע קטגוריה" value="${safeColor}" onchange="changeCategoryColorByIndex(${catIndex}, this.value)">
+                            <input type="color" class="color-picker-input" aria-label="${t('categoryColor')}" value="${safeColor}" onchange="changeCategoryColorByIndex(${catIndex}, this.value)">
                             <span class="category-total">${catIncome > 0 ? `+${formatMoney(catIncome)}` : ''} ${catExpense > 0 ? `-${formatMoney(catExpense)}` : ''} ₪</span>
                         </div>
                     </div>
@@ -1438,7 +1668,7 @@
             });
 
             if (groupedList.children.length === 0) {
-                groupedList.innerHTML = '<p style="text-align: center; color: var(--subtext-color);">אין תנועות להצגה בתקופה זו.</p>';
+                groupedList.innerHTML = '<p style="text-align: center; color: var(--subtext-color);">' + t('noTxPeriod') + '</p>';
             }
         }
 
@@ -1475,7 +1705,7 @@
                 pieChartInstance = new Chart(ctx, {
                     type: 'pie',
                     data: {
-                        labels: ['אין נתונים להצגה'],
+                        labels: [t('noChartData')],
                         datasets: [{ data: [1], backgroundColor: ['#cbd5e0'] }]
                     },
                     options: { responsive: true, maintainAspectRatio: false }
@@ -1520,12 +1750,12 @@
             const modalTitle = document.getElementById('modalCategoryTitle');
             const modalContent = document.getElementById('modalCategoryContent');
             
-            modalTitle.textContent = `פירוט תנועות: ${categoryName}`;
+            modalTitle.textContent = t('categoryDetailTitle', { category: categoryName });
 
             const items = filteredTransactions.filter(t => t.category === categoryName && t.type === type);
 
             if (items.length === 0) {
-                modalContent.innerHTML = '<p style="text-align: center; color: var(--subtext-color);">אין תנועות בקטגוריה זו.</p>';
+                modalContent.innerHTML = '<p style="text-align: center; color: var(--subtext-color);">' + t('noTxCategory') + '</p>';
             } else {
                 let html = '<ul class="item-list">';
                 items.forEach(item => {
@@ -1535,16 +1765,16 @@
                         <li>
                             <div class="item-details">
                                 <div>
-                                    ${item.isFixed ? '<span class="fixed-badge">קבוע</span>' : ''}
+                                    ${item.isFixed ? '<span class="fixed-badge">' + t('fixedBadge') + '</span>' : ''}
                                     <strong>${escapeHtml(item.desc)}</strong>
                                 </div>
-                                <span class="item-subtext">${escapeHtml(item.paymentMethod)}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
+                                <span class="item-subtext">${escapeHtml(paymentLabel(item.paymentMethod))}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span class="${isIncome ? 'tag-income' : 'tag-expense'}">
                                     ${isIncome ? '+' : '-'}${formatMoney(item.amount)} ₪
                                 </span>
-                                <button class="delete-btn" aria-label="מחק תנועה" onclick="deleteTransactionFromModal(decodeURIComponent('${jsArg(item.id)}'), decodeURIComponent('${jsArg(categoryName)}'), decodeURIComponent('${jsArg(type)}'))">🗑️</button>
+                                <button class="delete-btn" aria-label="${t('deleteTx')}" onclick="deleteTransactionFromModal(decodeURIComponent('${jsArg(item.id)}'), decodeURIComponent('${jsArg(categoryName)}'), decodeURIComponent('${jsArg(type)}'))">🗑️</button>
                             </div>
                         </li>
                     `;
@@ -1573,8 +1803,8 @@
             const tx = transactions.find(t => t.id === id);
             if (!tx) return false;
             const msg = tx.isFixed
-                ? 'למחוק את התנועה הקבועה "' + tx.desc + '"? היא תימחק מכל החודשים.'
-                : 'למחוק את התנועה "' + tx.desc + '"?';
+                ? t('deleteFixedConfirm', { desc: tx.desc })
+                : t('deleteConfirm', { desc: tx.desc });
             if (!confirm(msg)) return false;
             transactions = transactions.filter(t => t.id !== id);
             if (editingId === id) cancelEdit();
@@ -1601,7 +1831,7 @@
             }
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a202c' : '#2bc48a');
-            const label = theme === 'dark' ? '☀️ מצב יום' : '🌙 מצב לילה';
+            const label = theme === 'dark' ? t('dayMode') : t('nightMode');
             ['themeToggle', 'authThemeToggle'].forEach(id => {
                 const btn = document.getElementById(id);
                 if (btn) btn.textContent = label;
@@ -1655,7 +1885,7 @@
                     <div class="manage-cat-row">
                         <span><strong>${escapeHtml(cat)}</strong></span>
                     </div>
-                    <input type="number" min="0" placeholder="הזן תקציב מקסימלי" aria-label="תקציב מקסימלי לקטגוריה" value="${categoryBudgets[cat] || ''}" onchange="updateCategoryBudgetByIndex(${catIndex}, this.value)">
+                    <input type="number" min="0" placeholder="${t('maxBudgetPh')}" aria-label="${t('maxBudgetAria')}" value="${categoryBudgets[cat] || ''}" onchange="updateCategoryBudgetByIndex(${catIndex}, this.value)">
                 `;
                 listEl.appendChild(div);
             });
@@ -1689,7 +1919,7 @@
                     const data = JSON.parse(reader.result);
                     if (data && Array.isArray(data.transactions)) {
                         msg.style.color = 'orange';
-                        msg.textContent = 'זה קובץ תנועות, לא גיבוי מלא. הירשם או התחבר קודם, ואז לחץ ״הוספת תנועות״ בתוך האפליקציה.';
+                        msg.textContent = t('txFileNotBackup');
                         event.target.value = '';
                         return;
                     }
@@ -1702,8 +1932,8 @@
                     if (!emails.length) throw new Error('no users');
                     const usersDB = getUsersDB();
                     const clash = emails.filter(e => usersDB[e]);
-                    if (clash.length && !confirm('החשבון ' + clash.join(', ') + ' כבר קיים במכשיר הזה. להחליף אותו בנתונים המיובאים?')) {
-                        msg.textContent = 'הייבוא בוטל.';
+                    if (clash.length && !confirm(t('importClashConfirm', { emails: clash.join(', ') }))) {
+                        msg.textContent = t('importCancelled');
                         return;
                     }
                     for (const e of emails) {
@@ -1732,12 +1962,12 @@
                     msg.style.color = 'green';
                     const needsPassword = emails.some(e => !usersDB[e].passwordHash);
                     msg.textContent = needsPassword
-                        ? '✅ הנתונים יובאו בהצלחה! לחץ "שכחת סיסמה?" כדי לקבוע סיסמה לחשבון במכשיר הזה, ואז התחבר.'
-                        : '✅ הנתונים יובאו בהצלחה! עכשיו התחבר עם האימייל והסיסמה שלך.';
+                        ? t('importSuccessSetPassword')
+                        : t('importSuccess');
                     authEmail.value = emails[0];
                 } catch (err) {
                     msg.style.color = 'red';
-                    msg.textContent = '❌ הקובץ לא תקין. ודא שזה קובץ הגיבוי שייצאת מהאתר.';
+                    msg.textContent = t('invalidBackupFile');
                 }
                 event.target.value = '';
             };
@@ -1789,9 +2019,9 @@
                     });
                     if (!added && !skipped) throw new Error('nothing valid');
                     if (added) { saveCurrentUserData(); updateUI(); }
-                    alert('✅ נוספו ' + added + ' תנועות לחשבון שלך.' + (skipped ? ' דולגו ' + skipped + ' (כפולות או לא תקינות).' : ''));
+                    alert(t('txAdded', { added }) + (skipped ? t('txSkipped', { skipped }) : ''));
                 } catch (err) {
-                    alert('❌ הקובץ לא תקין או שאין בו תנועות.');
+                    alert(t('invalidTxFile'));
                 }
                 event.target.value = '';
             };
@@ -1799,6 +2029,7 @@
         }
     
         applyTheme(safeStorage.getItem('app_theme') || 'light');
+        applyLanguage(currentLang);
 
         // התחברות אוטומטית אם "זכור אותי" פעיל
         (function autoLogin() {
