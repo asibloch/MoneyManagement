@@ -1,4 +1,4 @@
-const CACHE = 'moneymanagement-v1';
+const CACHE = 'moneymanagement-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.json', './icon.svg'])));
   self.skipWaiting();
