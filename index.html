@@ -555,6 +555,7 @@
                 <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
                 <button class="btn-small" onclick="openModal()">⚙️ ניהול קטגוריות</button>
                 <button class="btn-small" onclick="exportData()">📤 ייצוא נתונים</button>
+                <label class="btn-small" style="cursor: pointer;">📥 הוספת תנועות<input type="file" accept=".json,application/json" style="display: none;" onchange="importTransactions(event)"></label>
                 <button class="btn-small" onclick="logout()">התנתק 🚪</button>
             </div>
         </div>
@@ -1391,6 +1392,48 @@
                 } catch (err) {
                     msg.style.color = 'red';
                     msg.textContent = '❌ הקובץ לא תקין. ודא שזה קובץ הגיבוי שייצאת מהאתר.';
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+    
+        // ייבוא תנועות בלבד (מיזוג לחשבון המחובר, בלי לדרוס נתונים קיימים)
+        function importTransactions(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !currentUser) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    const list = Array.isArray(data) ? data : data.transactions;
+                    if (!Array.isArray(list) || !list.length) throw new Error('no transactions');
+                    const existingIds = new Set(transactions.map(t => t.id));
+                    let added = 0;
+                    list.forEach(t => {
+                        if (!t || !t.desc || !(parseFloat(t.amount) > 0)) return;
+                        const tx = {
+                            id: t.id && !existingIds.has(t.id) ? String(t.id) : Date.now().toString() + Math.random().toString(36).slice(2, 7),
+                            desc: String(t.desc),
+                            amount: parseFloat(t.amount),
+                            type: t.type === 'income' ? 'income' : 'expense',
+                            category: categories.includes(t.category) ? t.category : categories[0],
+                            paymentMethod: t.paymentMethod || 'כרטיס אשראי',
+                            isFixed: !!t.isFixed,
+                            month: Number.isInteger(t.month) ? t.month : new Date().getMonth(),
+                            year: Number.isInteger(t.year) ? t.year : new Date().getFullYear(),
+                            date: t.date || new Date().toISOString()
+                        };
+                        transactions.push(tx);
+                        existingIds.add(tx.id);
+                        added++;
+                    });
+                    if (!added) throw new Error('nothing valid');
+                    saveCurrentUserData();
+                    updateUI();
+                    alert('✅ נוספו ' + added + ' תנועות לחשבון שלך.');
+                } catch (err) {
+                    alert('❌ הקובץ לא תקין או שאין בו תנועות.');
                 }
                 event.target.value = '';
             };
