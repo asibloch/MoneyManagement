@@ -521,6 +521,11 @@
                     שכחת סיסמה?
                 </div>
             </div>
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #ddd; text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--subtext-color); margin-bottom: 8px;">עובר ממכשיר אחר? ייבא את הנתונים שייצאת ממנו:</p>
+                <label class="btn-small" style="cursor: pointer; display: inline-block;">📥 ייבוא נתונים<input type="file" id="importFile" accept=".json,application/json" style="display: none;" onchange="importData(event)"></label>
+                <p id="importMsg" style="font-size: 0.85rem; margin-top: 8px;"></p>
+            </div>
         </div>
 
         <div id="forgotPasswordCard" class="card" style="display: none;">
@@ -549,6 +554,7 @@
             <div class="user-actions">
                 <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
                 <button class="btn-small" onclick="openModal()">⚙️ ניהול קטגוריות</button>
+                <button class="btn-small" onclick="exportData()">📤 ייצוא נתונים</button>
                 <button class="btn-small" onclick="logout()">התנתק 🚪</button>
             </div>
         </div>
@@ -1344,6 +1350,51 @@
                 `;
                 listEl.appendChild(div);
             });
+        }
+    
+        // --- ייצוא / ייבוא נתונים בין מכשירים ---
+        function exportData() {
+            const payload = { app: 'MoneyManagement', version: 1, exportedAt: new Date().toISOString(), users: getUsersDB() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'moneymanagement-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }
+
+        function importData(event) {
+            const file = event.target.files && event.target.files[0];
+            const msg = document.getElementById('importMsg');
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    const imported = data && data.users ? data.users : data;
+                    if (!imported || typeof imported !== 'object') throw new Error('bad format');
+                    const emails = Object.keys(imported).filter(e => imported[e] && imported[e].password);
+                    if (!emails.length) throw new Error('no users');
+                    const usersDB = getUsersDB();
+                    const clash = emails.filter(e => usersDB[e]);
+                    if (clash.length && !confirm('החשבון ' + clash.join(', ') + ' כבר קיים במכשיר הזה. להחליף אותו בנתונים המיובאים?')) {
+                        msg.textContent = 'הייבוא בוטל.';
+                        return;
+                    }
+                    emails.forEach(e => { usersDB[e] = imported[e]; });
+                    safeStorage.setItem('app_users_db', JSON.stringify(usersDB));
+                    msg.style.color = 'green';
+                    msg.textContent = '✅ הנתונים יובאו בהצלחה! עכשיו התחבר עם האימייל והסיסמה שלך.';
+                    authEmail.value = emails[0];
+                } catch (err) {
+                    msg.style.color = 'red';
+                    msg.textContent = '❌ הקובץ לא תקין. ודא שזה קובץ הגיבוי שייצאת מהאתר.';
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
     </script>
 </body>
