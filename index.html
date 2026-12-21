@@ -600,6 +600,55 @@
         [dir="ltr"] .lang-select { padding-right: 28px; }
         [dir="ltr"] .password-wrapper input { padding-left: 12px; padding-right: 40px; }
         [dir="ltr"] .toggle-password-btn { left: auto; right: 10px; }
+
+        /* תפריט המבורגר ומקטעים: ראשי / חיסכון / סטטיסטיקות */
+        .header-top { gap: 10px; margin-bottom: 16px; }
+        @media (min-width: 600px) { .header-top { flex-direction: column; align-items: stretch; } }
+        .header-row { display: flex; align-items: flex-start; gap: 10px; }
+        .header-titles { flex: 1 1 auto; min-width: 0; }
+        .current-section-label { font-size: 0.85rem; font-weight: bold; color: var(--primary); margin-top: 2px; }
+        .hamburger-btn {
+            flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer;
+        }
+        .hamburger-btn span { display: block; width: 20px; height: 2px; background: var(--text-color); border-radius: 2px; }
+        .user-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+        .user-actions .theme-toggle-btn { flex: 1 1 auto; grid-column: auto; }
+        .user-actions .btn-small { flex: 0 1 auto; width: auto; }
+        .menu-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1090;
+        }
+        .menu-overlay.open { display: block; }
+        .menu-drawer {
+            position: fixed; top: 0; bottom: 0; inset-inline-start: 0;
+            width: min(300px, 85vw); max-width: 85vw; z-index: 1100;
+            background: var(--card-bg); color: var(--text-color);
+            box-shadow: 0 0 24px rgba(0,0,0,0.25);
+            padding: 16px; overflow-y: auto;
+            transform: translateX(105%); transition: transform 0.25s ease, visibility 0s linear 0.25s;
+            visibility: hidden;
+        }
+        [dir="ltr"] .menu-drawer { transform: translateX(-105%); }
+        .menu-drawer.open { transform: translateX(0); visibility: visible; transition: transform 0.25s ease; }
+        .menu-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .menu-drawer-title { font-size: 1.05rem; font-weight: bold; }
+        .menu-close-btn { width: 40px; height: 40px; flex: 0 0 auto; padding: 0; background: none; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; color: var(--text-color); font-size: 1rem; }
+        .menu-nav { display: flex; flex-direction: column; gap: 6px; }
+        .menu-item {
+            width: 100%; text-align: start; padding: 13px 14px; font-size: 1rem;
+            background: none; border: 1px solid transparent; border-radius: 10px;
+            color: var(--text-color); cursor: pointer; font-family: inherit;
+        }
+        .menu-item:hover { background: var(--bg-color); }
+        .menu-item.active {
+            background: rgba(43, 196, 138, 0.15); font-weight: bold;
+            border-inline-start: 4px solid var(--primary);
+        }
+        .menu-divider { border: 0; border-top: 1px solid var(--border-color); margin: 16px 0 10px; }
+        .menu-actions-label { font-size: 0.8rem; color: var(--subtext-color); margin: 0 4px 8px; }
+        .menu-action { font-size: 0.95rem; padding: 11px 14px; }
+        label.menu-item { display: block; box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -662,9 +711,13 @@
     <!-- מסך האפליקציה הראשי -->
     <div id="appSection" class="container" style="display: none;">
         <div class="header-top">
-            <div>
-                <h1 data-i18n="appTitle">💰 מנהל תקציב ויעדים</h1>
-                <div id="userGreeting" class="user-greeting">היי, </div>
+            <div class="header-row">
+                <button type="button" id="hamburgerBtn" class="hamburger-btn" onclick="toggleMenu()" aria-label="תפריט" data-i18n-aria="menuLabel" aria-expanded="false" aria-controls="menuDrawer"><span></span><span></span><span></span></button>
+                <div class="header-titles">
+                    <h1 data-i18n="appTitle">💰 מנהל תקציב ויעדים</h1>
+                    <div id="userGreeting" class="user-greeting">היי, </div>
+                    <div id="currentSectionLabel" class="current-section-label" data-i18n="sectionMain">🏠 ראשי</div>
+                </div>
             </div>
             <div class="user-actions">
                 <button id="themeToggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 מצב לילה</button><select class="lang-select" aria-label="Language / שפה / 言語" onchange="applyLanguage(this.value)">
@@ -672,13 +725,30 @@
                 <option value="en">English</option>
                 <option value="ja">日本語</option>
             </select>
-                <button class="btn-small" onclick="openModal()" data-i18n="manageCategories">⚙️ ניהול קטגוריות</button>
-                <button class="btn-small" onclick="exportData()" data-i18n="exportData">📤 ייצוא נתונים</button>
-                <button class="btn-small" onclick="exportCsv()" data-i18n="exportCsv">📊 ייצוא CSV</button>
-                <label class="btn-small" style="cursor: pointer;"><span data-i18n="addTransactions">📥 הוספת תנועות</span><input type="file" accept=".json,application/json" style="display: none;" onchange="importTransactions(event)"></label>
                 <button class="btn-small" onclick="logout()" data-i18n="logout">התנתק 🚪</button>
             </div>
         </div>
+
+        <div id="menuOverlay" class="menu-overlay" onclick="closeMenu()"></div>
+        <nav id="menuDrawer" class="menu-drawer" aria-label="תפריט" data-i18n-aria="menuLabel">
+            <div class="menu-drawer-head">
+                <span class="menu-drawer-title" data-i18n="menuLabel">תפריט</span>
+                <button type="button" class="menu-close-btn" onclick="closeMenu()" aria-label="סגור תפריט" data-i18n-aria="closeMenu">✕</button>
+            </div>
+            <div class="menu-nav">
+                <button type="button" class="menu-item active" data-nav-section="main" onclick="showSection('main')" data-i18n="sectionMain">🏠 ראשי</button>
+                <button type="button" class="menu-item" data-nav-section="savings" onclick="showSection('savings')" data-i18n="sectionSavings">🐷 חיסכון</button>
+                <button type="button" class="menu-item" data-nav-section="statistics" onclick="showSection('statistics')" data-i18n="sectionStatistics">📊 סטטיסטיקות</button>
+            </div>
+            <hr class="menu-divider">
+            <p class="menu-actions-label" data-i18n="menuActions">פעולות נוספות</p>
+            <div class="menu-nav">
+                <button type="button" class="menu-item menu-action" onclick="closeMenu(); openModal();" data-i18n="manageCategories">⚙️ ניהול קטגוריות</button>
+                <button type="button" class="menu-item menu-action" onclick="closeMenu(); exportData();" data-i18n="exportData">📤 ייצוא נתונים</button>
+                <button type="button" class="menu-item menu-action" onclick="closeMenu(); exportCsv();" data-i18n="exportCsv">📊 ייצוא CSV</button>
+                <label class="menu-item menu-action" style="cursor: pointer;"><span data-i18n="addTransactions">📥 הוספת תנועות</span><input type="file" accept=".json,application/json" style="display: none;" onchange="closeMenu(); importTransactions(event);"></label>
+            </div>
+        </nav>
 
         <div id="backupBanner" class="card" style="display: none; border: 1px solid var(--accent);">
             <p style="margin: 0 0 10px; font-size: 0.9rem;"><span data-i18n="backupBanner">💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.</span></p>
@@ -696,6 +766,8 @@
             </div>
         </div>
 
+        <!-- מקטע: ראשי -->
+        <div id="section-main" class="app-section" data-section="main">
         <!-- בחירת חודש/שנה -->
         <div class="card">
             <h2 data-i18n="selectPeriod">📅 בחירת תקופה לתצוגה</h2>
@@ -716,26 +788,6 @@
                 <div id="progressBar" class="progress-bar"></div>
             </div>
             <p id="targetStatus" style="font-size: 0.85rem; color: var(--subtext-color); margin-top: 8px;"></p>
-        </div>
-
-        <!-- יעד חיסכון -->
-        <div class="card">
-            <h2 data-i18n="savingsGoal">🐷 יעד חיסכון</h2>
-            <div class="form-group">
-                <input type="text" id="savingsName" placeholder="שם היעד (לדוגמה: טיול ליפן)" data-i18n-ph="savingsGoalNamePh" aria-label="שם היעד" data-i18n-aria="savingsGoalNamePh">
-                <div class="form-row">
-                    <input type="number" id="savingsTarget" step="0.01" min="0" placeholder="סכום יעד (₪)" data-i18n-ph="savingsTargetPh" aria-label="סכום יעד" data-i18n-aria="savingsTargetPh">
-                    <input type="number" id="savingsSaved" step="0.01" min="0" placeholder="נחסך עד עכשיו (₪)" data-i18n-ph="savingsSavedPh" aria-label="נחסך עד עכשיו" data-i18n-aria="savingsSavedPh">
-                </div>
-                <div class="form-row">
-                    <button type="button" class="btn-primary" onclick="saveSavingsGoal()" data-i18n="savingsSave">שמור יעד</button>
-                    <button type="button" class="btn-small" onclick="clearSavingsGoal()" data-i18n="savingsClear">נקה יעד</button>
-                </div>
-            </div>
-            <div class="progress-container">
-                <div id="savingsProgressBar" class="progress-bar"></div>
-            </div>
-            <p id="savingsStatus" style="font-size: 0.85rem; color: var(--subtext-color); margin-top: 8px;"></p>
         </div>
 
         <!-- הוספת תנועה -->
@@ -809,6 +861,54 @@
             </div>
         </div>
 
+        <!-- סינון וחיפוש -->
+        <div class="card">
+            <h2 data-i18n="searchFilter">🔍 חיפוש וסינון תנועות</h2>
+            <div class="form-row" style="margin-top: 10px;">
+                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." data-i18n-ph="searchPh" aria-label="חיפוש תנועות" data-i18n-aria="searchAria" oninput="updateUI()">
+                <select id="filterPaymentMethod" aria-label="סינון לפי אמצעי תשלום" data-i18n-aria="filterPaymentAria" onchange="updateUI()">
+                    <option value="ALL" data-i18n="allPaymentMethods">כל אמצעי התשלום</option>
+                    <option value="כרטיס אשראי" data-i18n="payCard">💳 כרטיס אשראי</option>
+                    <option value="מזומן" data-i18n="payCash">💵 מזומן</option>
+                    <option value="העברה בנקאית" data-i18n="payTransfer">🏦 העברה בנקאית</option>
+                    <option value="ביט / פייבוקס" data-i18n="payBit">📱 ביט / פייבוקס</option>
+                    <option value="צ׳ק" data-i18n="payCheck">📝 צ׳ק</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- תנועות לפי קטגוריה -->
+        <div class="card">
+            <h2 data-i18n="txByCategory">📂 תנועות לפי קטגוריה</h2>
+            <div id="groupedList"></div>
+        </div>
+        </div>
+
+        <!-- מקטע: חיסכון -->
+        <div id="section-savings" class="app-section" data-section="savings" style="display: none;">
+        <!-- יעד חיסכון -->
+        <div class="card">
+            <h2 data-i18n="savingsGoal">🐷 יעד חיסכון</h2>
+            <div class="form-group">
+                <input type="text" id="savingsName" placeholder="שם היעד (לדוגמה: טיול ליפן)" data-i18n-ph="savingsGoalNamePh" aria-label="שם היעד" data-i18n-aria="savingsGoalNamePh">
+                <div class="form-row">
+                    <input type="number" id="savingsTarget" step="0.01" min="0" placeholder="סכום יעד (₪)" data-i18n-ph="savingsTargetPh" aria-label="סכום יעד" data-i18n-aria="savingsTargetPh">
+                    <input type="number" id="savingsSaved" step="0.01" min="0" placeholder="נחסך עד עכשיו (₪)" data-i18n-ph="savingsSavedPh" aria-label="נחסך עד עכשיו" data-i18n-aria="savingsSavedPh">
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn-primary" onclick="saveSavingsGoal()" data-i18n="savingsSave">שמור יעד</button>
+                    <button type="button" class="btn-small" onclick="clearSavingsGoal()" data-i18n="savingsClear">נקה יעד</button>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div id="savingsProgressBar" class="progress-bar"></div>
+            </div>
+            <p id="savingsStatus" style="font-size: 0.85rem; color: var(--subtext-color); margin-top: 8px;"></p>
+        </div>
+        </div>
+
+        <!-- מקטע: סטטיסטיקות -->
+        <div id="section-statistics" class="app-section" data-section="statistics" style="display: none;">
         <!-- סטטיסטיקה מהירה -->
         <div class="card">
             <h2 data-i18n="quickStats">⚡ סטטיסטיקה מהירה</h2>
@@ -862,27 +962,6 @@
             </div>
             <p style="text-align: center; font-size: 0.78rem; color: var(--subtext-color); margin-top: 10px;"><span data-i18n="chartTip">💡 טיפ: ניתן ללחוץ על מקטע בעוגה כדי לצפות בכל התנועות באותה קטגוריה.</span></p>
         </div>
-
-        <!-- סינון וחיפוש -->
-        <div class="card">
-            <h2 data-i18n="searchFilter">🔍 חיפוש וסינון תנועות</h2>
-            <div class="form-row" style="margin-top: 10px;">
-                <input type="text" id="searchInput" placeholder="חפש לפי תיאור..." data-i18n-ph="searchPh" aria-label="חיפוש תנועות" data-i18n-aria="searchAria" oninput="updateUI()">
-                <select id="filterPaymentMethod" aria-label="סינון לפי אמצעי תשלום" data-i18n-aria="filterPaymentAria" onchange="updateUI()">
-                    <option value="ALL" data-i18n="allPaymentMethods">כל אמצעי התשלום</option>
-                    <option value="כרטיס אשראי" data-i18n="payCard">💳 כרטיס אשראי</option>
-                    <option value="מזומן" data-i18n="payCash">💵 מזומן</option>
-                    <option value="העברה בנקאית" data-i18n="payTransfer">🏦 העברה בנקאית</option>
-                    <option value="ביט / פייבוקס" data-i18n="payBit">📱 ביט / פייבוקס</option>
-                    <option value="צ׳ק" data-i18n="payCheck">📝 צ׳ק</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- תנועות לפי קטגוריה -->
-        <div class="card">
-            <h2 data-i18n="txByCategory">📂 תנועות לפי קטגוריה</h2>
-            <div id="groupedList"></div>
         </div>
     </div>
 
@@ -991,6 +1070,7 @@
                 newPasswordPh: 'סיסמה חדשה (לפחות 6 תווים)', newPassword: 'סיסמה חדשה', updatePassword: 'עדכן סיסמה חדשה', backToLogin: '⬅️ חזרה למסך התחברות',
                 nightMode: '🌙 מצב לילה', dayMode: '☀️ מצב יום', manageCategories: '⚙️ ניהול קטגוריות', exportData: '📤 ייצוא נתונים',
                 addTransactions: '📥 הוספת תנועות', logout: 'התנתק 🚪',
+                menuLabel: 'תפריט', closeMenu: 'סגור תפריט', sectionMain: '🏠 ראשי', sectionSavings: '🐷 חיסכון', sectionStatistics: '📊 סטטיסטיקות', menuActions: 'פעולות נוספות',
                 backupBanner: '💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.',
                 exportBackupNow: '📤 ייצוא גיבוי עכשיו', closeBackupReminder: 'סגור תזכורת גיבוי',
                 selectPeriod: '📅 בחירת תקופה לתצוגה', monthToShow: 'חודש לתצוגה', yearToShow: 'שנה לתצוגה',
@@ -1083,6 +1163,7 @@
                 newPasswordPh: 'New password (at least 6 characters)', newPassword: 'New password', updatePassword: 'Update password', backToLogin: '⬅️ Back to login',
                 nightMode: '🌙 Night mode', dayMode: '☀️ Day mode', manageCategories: '⚙️ Categories', exportData: '📤 Export data',
                 addTransactions: '📥 Add transactions', logout: 'Log out 🚪',
+                menuLabel: 'Menu', closeMenu: 'Close menu', sectionMain: '🏠 Main', sectionSavings: '🐷 Savings', sectionStatistics: '📊 Statistics', menuActions: 'More actions',
                 backupBanner: "💾 You haven't backed up recently. Your data is only on this device — exporting a backup is recommended.",
                 exportBackupNow: '📤 Export backup now', closeBackupReminder: 'Close backup reminder',
                 selectPeriod: '📅 Select period', monthToShow: 'Month to show', yearToShow: 'Year to show',
@@ -1175,6 +1256,7 @@
                 newPasswordPh: '新しいパスワード（6文字以上）', newPassword: '新しいパスワード', updatePassword: 'パスワードを更新', backToLogin: '⬅️ ログインに戻る',
                 nightMode: '🌙 ナイトモード', dayMode: '☀️ デイモード', manageCategories: '⚙️ カテゴリ管理', exportData: '📤 データをエクスポート',
                 addTransactions: '📥 取引を追加', logout: 'ログアウト 🚪',
+                menuLabel: 'メニュー', closeMenu: 'メニューを閉じる', sectionMain: '🏠 メイン', sectionSavings: '🐷 貯金', sectionStatistics: '📊 統計', menuActions: 'その他の操作',
                 backupBanner: '💾 最近バックアップしていません。データはこの端末にのみ保存されています — バックアップのエクスポートをおすすめします。',
                 exportBackupNow: '📤 今すぐバックアップ', closeBackupReminder: 'バックアップ通知を閉じる',
                 selectPeriod: '📅 表示期間を選択', monthToShow: '表示する月', yearToShow: '表示する年',
@@ -1303,6 +1385,52 @@
         let currentUser = null;
         let isSignUpMode = false;
         let pieChartInstance = null;
+
+        // --- ניווט מקטעים: ראשי / חיסכון / סטטיסטיקות ---
+        let currentSection = 'main';
+        const SECTION_KEYS = { main: 'sectionMain', savings: 'sectionSavings', statistics: 'sectionStatistics' };
+        function savedSection() {
+            const v = safeStorage.getItem('app_section');
+            return SECTION_KEYS[v] ? v : 'main';
+        }
+        function showSection(name) {
+            if (!SECTION_KEYS[name]) name = 'main';
+            currentSection = name;
+            safeStorage.setItem('app_section', name);
+            document.querySelectorAll('.app-section').forEach(el => {
+                el.style.display = el.getAttribute('data-section') === name ? 'block' : 'none';
+            });
+            document.querySelectorAll('[data-nav-section]').forEach(el => {
+                const active = el.getAttribute('data-nav-section') === name;
+                el.classList.toggle('active', active);
+                if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+            });
+            const label = document.getElementById('currentSectionLabel');
+            if (label) { label.setAttribute('data-i18n', SECTION_KEYS[name]); label.textContent = t(SECTION_KEYS[name]); }
+            closeMenu();
+            if (name === 'statistics' && currentUser) {
+                // הגרף נוצר כשהמקטע מוסתר — מרנדרים מחדש כשהוא גלוי כדי שיימדד נכון
+                requestAnimationFrame(() => updateUI());
+            }
+        }
+        function openMenu() {
+            document.getElementById('menuDrawer').classList.add('open');
+            document.getElementById('menuOverlay').classList.add('open');
+            document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'true');
+        }
+        function closeMenu() {
+            const drawer = document.getElementById('menuDrawer');
+            if (drawer) drawer.classList.remove('open');
+            const overlay = document.getElementById('menuOverlay');
+            if (overlay) overlay.classList.remove('open');
+            const btn = document.getElementById('hamburgerBtn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+        function toggleMenu() {
+            if (document.getElementById('menuDrawer').classList.contains('open')) closeMenu();
+            else openMenu();
+        }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
         const defaultCategoriesList = [
             "כללי 📦", "משכורת והכנסות 💵", "רכב 🚗", "אוכל וסופר 🛒",
@@ -1438,9 +1566,12 @@
             document.getElementById('entryBanner').style.display = 'none';
         }
         function goToAddTransaction() {
+            showSection('main');
             const card = document.getElementById('addTxCard');
-            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if (descInput) descInput.focus();
+            setTimeout(() => {
+                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (descInput) descInput.focus();
+            }, 50);
         }
 
         // --- יעד חיסכון ---
@@ -1972,6 +2103,7 @@
             }
             authSection.style.display = 'none';
             appSection.style.display = 'block';
+            showSection(savedSection());
             userGreeting.textContent = t('greeting', { name: userData.fullName });
             loadUserData(userData);
             initDateSelectors();
@@ -1995,6 +2127,7 @@
         }
 
         function logout() {
+            closeMenu();
             currentUser = null;
             safeStorage.setItem('app_remembered_user', '');
             cancelEdit();
@@ -2156,8 +2289,12 @@
             setPendingReceiptPhoto(isValidReceiptPhoto(tx.photo) ? tx.photo : null);
             document.getElementById('financeSubmitBtn').textContent = t('saveChanges');
             document.getElementById('cancelEditBtn').style.display = 'block';
-            financeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            descInput.focus();
+            showSection('main');
+            if (typeof closeCategoryDetailModal === 'function') closeCategoryDetailModal();
+            setTimeout(() => {
+                financeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                descInput.focus();
+            }, 50);
         }
 
         function cancelEdit() {
@@ -2693,6 +2830,7 @@
     
         applyTheme(safeStorage.getItem('app_theme') || 'light');
         applyLanguage(currentLang);
+        showSection(savedSection());
 
         // התחברות אוטומטית אם "זכור אותי" פעיל
         (function autoLogin() {
