@@ -527,6 +527,22 @@
         .user-actions .theme-toggle-btn {
             grid-column: 1 / -1;
         }
+
+        /* מאזן שלילי: טקסט קריא גם במצב לילה */
+        .summary-item.alert-danger { color: #7f1d1d; }
+        [data-theme="dark"] .summary-item.alert-danger {
+            background-color: #4a1f24;
+            border: 1px solid #e05252;
+            color: #ffd7d7;
+        }
+        [data-theme="dark"] .summary-item.alert-danger span { color: #ff8a8a !important; }
+
+        /* באנר גיבוי: כפתורים שלא נדחסים בגלל width:100% הכללי */
+        #backupBanner .banner-actions { display: flex; gap: 8px; align-items: stretch; }
+        #backupBanner .banner-actions .btn-primary { flex: 1 1 auto; width: auto; min-width: 0; white-space: nowrap; }
+        #backupBanner .banner-actions .btn-small { flex: 0 0 48px; width: 48px; min-width: 48px; text-align: center; }
+
+        html, body { overflow-x: hidden; max-width: 100%; }
     </style>
 </head>
 <body>
@@ -600,9 +616,9 @@
 
         <div id="backupBanner" class="card" style="display: none; border: 1px solid var(--accent);">
             <p style="margin: 0 0 10px; font-size: 0.9rem;">💾 לא גיבית את הנתונים לאחרונה. הנתונים שמורים רק במכשיר הזה — מומלץ לייצא גיבוי.</p>
-            <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn-primary" onclick="exportData()" style="flex: 1;">📤 ייצוא גיבוי עכשיו</button>
-                <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי" style="flex: 0 0 auto;">✕</button>
+            <div class="banner-actions">
+                <button type="button" class="btn-primary" onclick="exportData()">📤 ייצוא גיבוי עכשיו</button>
+                <button type="button" class="btn-small" onclick="dismissBackupBanner()" aria-label="סגור תזכורת גיבוי">✕</button>
             </div>
         </div>
 
